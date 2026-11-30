@@ -1,4 +1,3 @@
-"""Database engine, session factory and initialisation."""
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -13,13 +12,18 @@ class Base(DeclarativeBase):
     pass
 
 
+IS_SQLITE = DATABASE_URL.startswith("sqlite")
+
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
+    connect_args={"check_same_thread": False} if IS_SQLITE else {},
+    # Hosted Postgres (e.g. Neon) may drop idle connections; check before use.
+    pool_pre_ping=not IS_SQLITE,
+    pool_recycle=300 if not IS_SQLITE else -1,
     future=True,
 )
 
-if DATABASE_URL.startswith("sqlite"):
+if IS_SQLITE:
 
     @event.listens_for(engine, "connect")
     def _sqlite_pragmas(dbapi_connection, _record):  # pragma: no cover - driver hook

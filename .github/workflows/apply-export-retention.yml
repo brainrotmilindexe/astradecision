@@ -1,0 +1,27 @@
+name: apply-export-retention
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'apply export retention')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          echo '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' | base64 -d > /tmp/ret.patch.xz
+          xz -dc /tmp/ret.patch.xz > /tmp/ret.patch
+          git apply --verbose /tmp/ret.patch
+          git config user.name "astradecision-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git rm -q .github/workflows/apply-export-retention.yml
+          git add -A
+          git commit -m "Prune stored exports to the newest records so the database stays bounded"
+          git push

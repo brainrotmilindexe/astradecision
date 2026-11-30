@@ -26,7 +26,7 @@ export function PanelHeader({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4" style={{ borderColor: "var(--border)" }}>
+    <div className="panel-head flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4" style={{ borderColor: "var(--border)" }}>
       <div className="flex items-start gap-3">
         {icon && <div className="mt-0.5" style={{ color: "var(--accent)" }}>{icon}</div>}
         <div>
@@ -55,7 +55,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="page-header mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         <div className="label mb-2 flex items-center gap-2">
           <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />

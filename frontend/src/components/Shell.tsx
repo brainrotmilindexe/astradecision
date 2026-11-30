@@ -100,8 +100,8 @@ export function Shell() {
     <div className="flex min-h-screen">
       {/* Desktop rail */}
       <aside
-        className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r lg:flex"
-        style={{ background: "var(--surface-2)", borderColor: "var(--border)", backdropFilter: "blur(18px)" }}
+        className="app-rail fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r lg:flex"
+        style={{ borderColor: "var(--border)", backdropFilter: "blur(18px)" }}
       >
         <Logo />
         <nav className="flex-1 overflow-y-auto scroll-thin px-3 pb-4">
@@ -115,13 +115,10 @@ export function Shell() {
                   className={({ isActive }) =>
                     clsx(
                       "group mb-0.5 flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition",
-                      isActive ? "shadow-sm" : "hover:bg-[var(--surface-3)]",
+                      isActive ? "nav-active" : "hover:bg-[var(--surface-3)]",
                     )
                   }
-                  style={({ isActive }) => ({
-                    background: isActive ? "var(--surface)" : "transparent",
-                    boxShadow: isActive ? "inset 2px 0 0 var(--accent)" : "none",
-                  })}
+                  style={({ isActive }) => (isActive ? undefined : { background: "transparent" })}
                 >
                   {({ isActive }) => (
                     <>
@@ -162,7 +159,7 @@ export function Shell() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-veil-strong" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[280px] overflow-y-auto border-r"
+          <aside className="app-rail absolute inset-y-0 left-0 w-[280px] overflow-y-auto border-r"
                  style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
             <div className="flex items-center justify-between">
               <Logo />
@@ -238,7 +235,7 @@ export function Shell() {
           <ThemeSelector theme={theme} mode={themeMode} onSelect={setTheme} onResume={resumeAutoRotation} />
         </header>
 
-        <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 md:py-6">
+        <main className="engraved-field mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 md:py-6">
           <Outlet />
         </main>
 

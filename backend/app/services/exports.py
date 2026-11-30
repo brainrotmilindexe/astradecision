@@ -10,7 +10,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from app.core.config import APP_VERSION, EXPORT_DIR, ROOT
+from app.core.config import APP_VERSION, EXPORT_DIR, EXPORT_RETENTION_COUNT, ROOT
 from app.models import AnalysisRun, Asteroid, ExportArtifact, Snapshot
 from app.services import analysis, experiments, math_engine as me
 
@@ -23,6 +23,41 @@ def _write(name: str, content: bytes) -> Path:
     path = EXPORT_DIR / name
     path.write_bytes(content)
     return path
+
+
+def prune_exports(db: Session, keep: int | None = None) -> list[str]:
+    """Delete every export except the newest ``keep`` records.
+
+    Export bytes live in the database, so an unbounded export history would grow
+    the database without limit. The newest records are kept (default controlled
+    by ``EXPORT_RETENTION_COUNT``), older rows are removed, and any file still on
+    disk for a removed row is deleted too. Returns the removed uids.
+    """
+    limit = EXPORT_RETENTION_COUNT if keep is None else int(keep)
+    if limit < 0:
+        return []
+    stale = (
+        db.query(ExportArtifact)
+        .order_by(ExportArtifact.created_at.desc(), ExportArtifact.id.desc())
+        .offset(limit)
+        .all()
+    )
+    if not stale:
+        return []
+    export_root = EXPORT_DIR.resolve()
+    removed: list[str] = []
+    for artifact in stale:
+        recorded = Path(artifact.path)
+        path = recorded.resolve() if recorded.is_absolute() else (ROOT / recorded).resolve()
+        if path.parent == export_root or export_root in path.parents:
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+        removed.append(artifact.uid)
+        db.delete(artifact)
+    db.commit()
+    return removed
 
 
 def register_export(db: Session, *, kind: str, fmt: str, filename: str, path: Path,
@@ -41,6 +76,7 @@ def register_export(db: Session, *, kind: str, fmt: str, filename: str, path: Pa
     db.add(artifact)
     db.commit()
     db.refresh(artifact)
+    prune_exports(db)
     return artifact
 
 

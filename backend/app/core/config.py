@@ -99,6 +99,10 @@ CORS_ORIGINS = [
     if o.strip()
 ]
 
+# Generated exports are stored in the database, so only the newest few are kept.
+# Older rows (and their files, when present) are pruned after each new export.
+EXPORT_RETENTION_COUNT = int(os.getenv("EXPORT_RETENTION_COUNT", "50"))
+
 # Monte Carlo hard safety limits (validated again in the API layer).
 MONTE_CARLO_MIN_SIMS = 100
 MONTE_CARLO_MAX_SIMS = 50000

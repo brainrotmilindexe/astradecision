@@ -285,3 +285,44 @@ def test_snapshot_comparison_rejects_unknown_snapshot(client, has_dataset):
         "criteria": ["delta_v", "duration", "diameter"],
     })
     assert response.status_code == 404
+
+
+def test_export_retention_keeps_only_newest(client):
+    from app.core.config import EXPORT_DIR
+    from app.database.session import SessionLocal
+    from app.models import ExportArtifact
+    from app.services import exports as export_service
+
+    db = SessionLocal()
+    made = []
+    try:
+        for index in range(4):
+            name = f"retention_probe_{index}.md"
+            path = EXPORT_DIR / name
+            path.write_bytes(b"x" * (index + 1))
+            artifact = ExportArtifact(
+                kind="research", format="md", filename=name,
+                path=str(path.resolve()), size_bytes=index + 1,
+                meta={"media_type": "text/markdown"},
+            )
+            db.add(artifact)
+            db.commit()
+            db.refresh(artifact)
+            made.append((artifact.uid, path))
+
+        removed = export_service.prune_exports(db, keep=2)
+        remaining = {row.uid for row in db.query(ExportArtifact).all()}
+        kept = [uid for uid, _ in made[2:]]
+        pruned = [uid for uid, _ in made[:2]]
+
+        assert set(pruned) <= set(removed)
+        assert not (set(pruned) & remaining)
+        assert set(kept) <= remaining
+        assert not made[0][1].exists() and not made[1][1].exists()
+        assert made[2][1].exists() and made[3][1].exists()
+    finally:
+        for uid, path in made:
+            db.query(ExportArtifact).filter(ExportArtifact.uid == uid).delete()
+            path.unlink(missing_ok=True)
+        db.commit()
+        db.close()

@@ -9,10 +9,10 @@ import { CorrelationMatrix, LandscapeScatter, ParallelCoordinates } from "../com
 import { Badge, EmptyState, ErrorBox, Note, Panel, PanelHeader, PageHeader, Segmented, Spinner, Stat } from "../components/ui";
 
 const CRITERION_COLORS: Record<string, string> = {
-  delta_v: "#22D3EE",
-  duration: "#B46CFF",
-  diameter: "#FFBE55",
-  occ: "#B9F34A",
+  delta_v: "var(--accent)",
+  duration: "var(--accent-2)",
+  diameter: "var(--warning)",
+  occ: "var(--accent-3)",
 };
 
 export default function TradeOffs() {
@@ -65,14 +65,14 @@ export default function TradeOffs() {
       {paretoQuery.isError && <div className="mb-4"><ErrorBox error={paretoQuery.error} /></div>}
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Population" value={data?.summary.population ?? "—"} note="complete on active criteria" accent="#22D3EE" />
-        <Stat label="Pareto frontier" value={data?.summary.pareto_count ?? "—"} note={`${pct(data?.summary.frontier_share, 1)} of population`} accent="#14F1C5" />
-        <Stat label="Dominated" value={data?.summary.dominated_count ?? "—"} note="at least one better trade-off exists" accent="#B46CFF" />
+        <Stat label="Population" value={data?.summary.population ?? "—"} note="complete on active criteria" accent="var(--accent)" />
+        <Stat label="Pareto frontier" value={data?.summary.pareto_count ?? "—"} note={`${pct(data?.summary.frontier_share, 1)} of population`} accent="var(--success)" />
+        <Stat label="Dominated" value={data?.summary.dominated_count ?? "—"} note="at least one better trade-off exists" accent="var(--accent-2)" />
         <Stat
           label="Criteria active"
           value={data?.active_criteria.length ?? "—"}
           note={`${config.presetName} · ${config.normalization === "minmax" ? "min–max" : "percentile"}`}
-          accent="#FFBE55"
+          accent="var(--warning)"
         />
       </div>
 

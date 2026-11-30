@@ -99,7 +99,7 @@ export default function DataAudit() {
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
           {Object.entries(connectivity.sources || {}).map(([source, info]: [string, any]) => (
             <div key={source} className="panel-flat flex items-center gap-3 px-4 py-3">
-              {info.ok ? <CheckCircle2 size={18} style={{ color: "#14F1C5" }} /> : <XCircle size={18} style={{ color: "#FF6B6B" }} />}
+              {info.ok ? <CheckCircle2 size={18} style={{ color: "var(--success)" }} /> : <XCircle size={18} style={{ color: "var(--error)" }} />}
               <div className="min-w-0">
                 <div className="text-xs font-semibold uppercase tracking-wide">{source} API</div>
                 <div className="metric truncate text-[10px]" style={{ color: "var(--muted)" }}>
@@ -115,12 +115,12 @@ export default function DataAudit() {
       {audit && (
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-            <Stat label="NHATS records" value={fmt(counts.nhats_records, 0)} accent="#22D3EE" />
-            <Stat label="SBDB records" value={fmt(counts.sbdb_records, 0)} accent="#B46CFF" />
-            <Stat label="Matched" value={pct(counts.match_rate, 2)} note={`${counts.matched} records`} accent="#14F1C5" />
-            <Stat label="Eligible" value={fmt(counts.eligible, 0)} note="all core criteria present" accent="#B9F34A" />
-            <Stat label="Excluded" value={fmt(counts.excluded, 0)} note="missing core criterion" accent="#FFBE55" />
-            <Stat label="Duplicates" value={fmt(counts.duplicates, 0)} note="removed before analysis" accent="#FF6B6B" />
+            <Stat label="NHATS records" value={fmt(counts.nhats_records, 0)} accent="var(--accent)" />
+            <Stat label="SBDB records" value={fmt(counts.sbdb_records, 0)} accent="var(--accent-2)" />
+            <Stat label="Matched" value={pct(counts.match_rate, 2)} note={`${counts.matched} records`} accent="var(--success)" />
+            <Stat label="Eligible" value={fmt(counts.eligible, 0)} note="all core criteria present" accent="var(--accent-3)" />
+            <Stat label="Excluded" value={fmt(counts.excluded, 0)} note="missing core criterion" accent="var(--warning)" />
+            <Stat label="Duplicates" value={fmt(counts.duplicates, 0)} note="removed before analysis" accent="var(--error)" />
           </div>
 
           <Panel className="mb-4">
@@ -168,10 +168,10 @@ export default function DataAudit() {
             {delta && (
               <div className="space-y-4 p-4">
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                  <Stat label="Population" value={`${fmt(delta.base.ranked, 0)} → ${fmt(delta.target.ranked, 0)}`} note={`${fmt(delta.common_population.added_candidates, 0)} added · ${delta.common_population.removed_candidates} removed`} accent="#22D3EE" />
-                  <Stat label="Pareto frontier" value={`${delta.pareto.own_population.count_before} → ${delta.pareto.own_population.count_after}`} note={`${delta.pareto.own_population.new_entrants} new · ${delta.pareto.own_population.lost} lost · ${delta.pareto.own_population.retained} retained`} accent="#B9F34A" />
-                  <Stat label="Rank correlation ρ" value={delta.rankings.common_population.spearman.toFixed(3)} note={`Kendall τ-b ${delta.rankings.common_population.kendall.toFixed(3)} on ${fmt(delta.common_population.count, 0)} shared`} accent="#B46CFF" />
-                  <Stat label={`Top-${delta.rankings.own_population.top_k} overlap`} value={pct(delta.rankings.own_population.top_k_overlap, 0)} note={`${delta.rankings.own_population.entrants.length} entrants · ${delta.rankings.own_population.leavers.length} leavers`} accent="#FFBE55" />
+                  <Stat label="Population" value={`${fmt(delta.base.ranked, 0)} → ${fmt(delta.target.ranked, 0)}`} note={`${fmt(delta.common_population.added_candidates, 0)} added · ${delta.common_population.removed_candidates} removed`} accent="var(--accent)" />
+                  <Stat label="Pareto frontier" value={`${delta.pareto.own_population.count_before} → ${delta.pareto.own_population.count_after}`} note={`${delta.pareto.own_population.new_entrants} new · ${delta.pareto.own_population.lost} lost · ${delta.pareto.own_population.retained} retained`} accent="var(--accent-3)" />
+                  <Stat label="Rank correlation ρ" value={delta.rankings.common_population.spearman.toFixed(3)} note={`Kendall τ-b ${delta.rankings.common_population.kendall.toFixed(3)} on ${fmt(delta.common_population.count, 0)} shared`} accent="var(--accent-2)" />
+                  <Stat label={`Top-${delta.rankings.own_population.top_k} overlap`} value={pct(delta.rankings.own_population.top_k_overlap, 0)} note={`${delta.rankings.own_population.entrants.length} entrants · ${delta.rankings.own_population.leavers.length} leavers`} accent="var(--warning)" />
                 </div>
 
                 <Note tone="warn">
@@ -190,7 +190,7 @@ export default function DataAudit() {
                             <tr key={mover.des}>
                               <td className="metric text-[11px]">{mover.des}</td>
                               <td className="metric whitespace-nowrap text-[10px]">{mover.rank_before} <ArrowRight size={10} className="inline" /> {mover.rank_after}</td>
-                              <td className="metric" style={{ color: mover.rank_change > 0 ? "#14F1C5" : "#FF6B6B" }}>{mover.rank_change > 0 ? "+" : ""}{mover.rank_change}</td>
+                              <td className="metric" style={{ color: mover.rank_change > 0 ? "var(--success)" : "var(--error)" }}>{mover.rank_change > 0 ? "+" : ""}{mover.rank_change}</td>
                               <td className="metric text-[10px]">{fmt(mover.delta_v_before, 2)} → {fmt(mover.delta_v_after, 2)}</td>
                               <td className="metric text-[10px]">{fmt(mover.duration_before, 0)} → {fmt(mover.duration_after, 0)}</td>
                               <td className="text-[10px]" style={{ color: "var(--muted)" }}>{mover.frontier_before ? "yes" : "—"} → {mover.frontier_after ? "yes" : "—"}</td>
@@ -272,7 +272,7 @@ export default function DataAudit() {
                         <span className="metric">{missing} ({pct(share, 1)})</span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full" style={{ background: "var(--surface-3)" }}>
-                        <div className="h-full rounded-full" style={{ width: `${share * 100}%`, background: "#FFBE55" }} />
+                        <div className="h-full rounded-full" style={{ width: `${share * 100}%`, background: "var(--warning)" }} />
                       </div>
                     </div>
                   );
@@ -326,7 +326,7 @@ export default function DataAudit() {
                 <ol className="relative border-l pl-4" style={{ borderColor: "var(--border)" }}>
                   {(audit.transformation_log || []).map((entry: any, index: number) => (
                     <li key={index} className="mb-3 last:mb-0">
-                      <span className="absolute -left-[5px] mt-1 h-2 w-2 rounded-full" style={{ background: entry.stage === "failed" ? "#FF6B6B" : "var(--accent)" }} />
+                      <span className="absolute -left-[5px] mt-1 h-2 w-2 rounded-full" style={{ background: entry.stage === "failed" ? "var(--error)" : "var(--accent)" }} />
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="metric text-[10px]" style={{ color: "var(--faint)" }}>{utcDate(entry.ts)}</span>
                         <Badge tone={entry.stage === "failed" ? "bad" : "info"}>{entry.stage}</Badge>
@@ -343,7 +343,7 @@ export default function DataAudit() {
               <div className="p-4 text-[11px]">
                 <div className="mb-3 flex gap-3">
                   <Stat label="Compared" value={audit.occ_cross_check.compared} />
-                  <Stat label="Disagreements" value={audit.occ_cross_check.disagreements} accent={audit.occ_cross_check.disagreements ? "#FFBE55" : "#14F1C5"} />
+                  <Stat label="Disagreements" value={audit.occ_cross_check.disagreements} accent={audit.occ_cross_check.disagreements ? "var(--warning)" : "var(--success)"} />
                 </div>
                 <div className="max-h-[160px] overflow-auto scroll-thin">
                   <table className="data-table">

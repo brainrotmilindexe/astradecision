@@ -10,6 +10,13 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { api, type DataStatus } from "../lib/api";
 import { normalizeWeights, redistributeWeights } from "../lib/weights";
+import type { ThemeId } from "../theme/themes";
+import {
+  getThemeState,
+  resumeAutomaticRotation,
+  selectTheme,
+  type ThemeMode,
+} from "../theme/themeManager";
 
 export type CriterionKey = "delta_v" | "duration" | "diameter" | "occ";
 export type Normalization = "minmax" | "percentile";
@@ -23,8 +30,10 @@ interface Config {
 }
 
 interface AppState {
-  theme: "dark" | "light";
-  toggleTheme: () => void;
+  theme: ThemeId;
+  themeMode: ThemeMode;
+  setTheme: (id: ThemeId) => void;
+  resumeAutoRotation: () => void;
   config: Config;
   setPreset: (preset: DataStatus["presets"][number]) => void;
   setWeight: (key: CriterionKey, rawValue: number) => void;
@@ -50,10 +59,9 @@ const BALANCED: Record<string, number> = {
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    const stored = localStorage.getItem("astradecision-theme");
-    return stored === "light" ? "light" : "dark";
-  });
+  // Theme resolution and persistence belong to the theme manager; the session
+  // theme is already applied before this provider mounts.
+  const [themeState, setThemeState] = useState(() => getThemeState());
   const [config, setConfig] = useState<Config>({
     criteria: ["delta_v", "duration", "diameter"],
     weights: { ...BALANCED },
@@ -75,11 +83,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     queryFn: api.status,
     refetchInterval: 60_000,
   });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("astradecision-theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     localStorage.setItem("astradecision-compare", JSON.stringify(compareIds));
@@ -161,8 +164,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppState>(
     () => ({
-      theme,
-      toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+      theme: themeState.theme,
+      themeMode: themeState.mode,
+      setTheme: (id: ThemeId) => setThemeState(selectTheme(id)),
+      resumeAutoRotation: () => setThemeState(resumeAutomaticRotation()),
       config,
       setPreset,
       setWeight,
@@ -179,7 +184,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notify,
     }),
     [
-      theme, config, setPreset, setWeight, setWeightsDirect, toggleCriterion,
+      themeState, config, setPreset, setWeight, setWeightsDirect, toggleCriterion,
       setNormalization, resetWeights, status, statusLoading, compareIds,
       toggleCompare, toast, notify,
     ],

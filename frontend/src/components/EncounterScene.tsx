@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { Billboard, Html, Line, OrbitControls, Stars, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { NeoApproach } from "../lib/api";
+import { resolveCssColor, useThemeColor, useThemeRevision } from "../lib/themeColors";
 import {
   EARTH_SCENE_RADIUS,
   categoryColor,
@@ -25,6 +26,7 @@ interface SceneProps {
 
 function Graticule() {
   const radius = EARTH_SCENE_RADIUS * 1.002;
+  const gridColor = useThemeColor("--info", "#7dd3fc");
   const latitudeLines = useMemo(
     () => [-60, -30, 0, 30, 60].map((lat) => {
       const y = radius * Math.sin((lat * Math.PI) / 180);
@@ -48,10 +50,10 @@ function Graticule() {
   return (
     <group>
       {latitudeLines.map((points, index) => (
-        <Line key={`lat-${index}`} points={points} color="#7dd3fc" transparent opacity={0.14} lineWidth={0.4} />
+        <Line key={`lat-${index}`} points={points} color={gridColor} transparent opacity={0.14} lineWidth={0.4} />
       ))}
       {meridianLines.map((points, index) => (
-        <Line key={`lon-${index}`} points={points} color="#7dd3fc" transparent opacity={0.1} lineWidth={0.4} />
+        <Line key={`lon-${index}`} points={points} color={gridColor} transparent opacity={0.1} lineWidth={0.4} />
       ))}
     </group>
   );
@@ -62,6 +64,7 @@ function Earth() {
   // reference sphere must not rotate underneath them.
   const texture = useTexture("/textures/earth-blue-marble.jpg");
   texture.colorSpace = THREE.SRGBColorSpace;
+  const atmosphere = useThemeColor("--accent", "#22d3ee");
   return (
     <group>
       <mesh>
@@ -72,14 +75,14 @@ function Earth() {
       <mesh scale={1.16}>
         <sphereGeometry args={[EARTH_SCENE_RADIUS, 32, 32]} />
         <meshBasicMaterial
-          color="#22D3EE"
+          color={atmosphere}
           transparent
           opacity={0.05}
           side={THREE.BackSide}
         />
       </mesh>
       <Html position={[0, -EARTH_SCENE_RADIUS - 0.13, 0]} center style={{ pointerEvents: "none" }}>
-        <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.2em] text-cyan-300/80">
+        <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
           Earth
         </span>
       </Html>
@@ -95,15 +98,16 @@ function Ring({ radius, label, angle = 0 }: { radius: number; label: string; ang
       return [Math.cos(angle) * radius, 0, Math.sin(angle) * radius] as [number, number, number];
     });
   }, [radius]);
+  const ringColor = useThemeColor("--accent", "#22d3ee");
   return (
     <>
-      <Line points={points} color="#22D3EE" transparent opacity={0.16} lineWidth={0.7} />
+      <Line points={points} color={ringColor} transparent opacity={0.16} lineWidth={0.7} />
       <Html
         position={[Math.cos(angle) * radius, 0, Math.sin(angle) * radius]}
         center
         style={{ pointerEvents: "none" }}
       >
-        <span className="whitespace-nowrap rounded bg-black/40 px-1 py-0.5 text-[8px] tracking-wide text-cyan-200/60">
+        <span className="whitespace-nowrap rounded bg-veil px-1 py-0.5 text-[8px] tracking-wide text-[var(--faint)]">
           {label}
         </span>
       </Html>
@@ -138,7 +142,10 @@ function EncounterMarker({
     [item.diameter_mean_km, maxDiameter],
   );
   const category = categoryOf(item);
-  const color = categoryColor(category, selected);
+  // Theme tokens are resolved here because WebGL cannot parse var(...); the
+  // revision hook re-renders the marker when the palette changes.
+  useThemeRevision();
+  const color = resolveCssColor(categoryColor(category, selected), "#8ea8a2");
   const resolved = hasResolvedPosition(item);
   const surfacePoint = useMemo(() => {
     const vector = new THREE.Vector3(...position);
@@ -190,28 +197,28 @@ function EncounterMarker({
         <Billboard position={position}>
           <mesh>
             <ringGeometry args={[radius * 2.6, radius * 3.05, 40]} />
-            <meshBasicMaterial color="#B9F34A" transparent opacity={0.8} side={THREE.DoubleSide} />
+            <meshBasicMaterial color={resolveCssColor(categoryColor(category, true), "#d7c6a3")} transparent opacity={0.8} side={THREE.DoubleSide} />
           </mesh>
         </Billboard>
       )}
       {(hovered || selected) && (
         <Html position={position} center={false} style={{ pointerEvents: "none", transform: "translate(12px, -16px)" }}>
-          <div className="w-[210px] rounded-lg border border-cyan-400/30 bg-[#080d1c]/95 px-2.5 py-2 text-[10px] text-slate-200 shadow-xl">
+          <div className="w-[210px] rounded-lg border border-veil bg-veil-strong px-2.5 py-2 text-[10px] text-[var(--text)] shadow-xl">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-semibold text-white">{item.des}</span>
-              {item.is_pha && <span className="text-[8px] font-bold uppercase tracking-wider text-red-400">PHA</span>}
+              <span className="truncate font-semibold text-[var(--text)]">{item.des}</span>
+              {item.is_pha && <span className="text-[8px] font-bold uppercase tracking-wider text-[var(--error)]">PHA</span>}
             </div>
-            <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9px] text-slate-400">
+            <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[9px] text-[var(--muted)]">
               <span>Miss</span>
-              <span className="text-right text-cyan-300">{item.miss_distance_au.toFixed(4)} AU</span>
+              <span className="text-right text-[var(--accent)]">{item.miss_distance_au.toFixed(4)} AU</span>
               <span>Velocity</span>
-              <span className="text-right text-cyan-300">{item.velocity_km_s.toFixed(2)} km/s</span>
+              <span className="text-right text-[var(--accent)]">{item.velocity_km_s.toFixed(2)} km/s</span>
               <span>Diameter</span>
-              <span className="text-right text-cyan-300">
+              <span className="text-right text-[var(--accent)]">
                 {item.diameter_mean_km ? `${(item.diameter_mean_km * 1000).toFixed(0)} m` : "not published"}
               </span>
               <span>Sub-point</span>
-              <span className={`text-right ${resolved ? "text-emerald-300" : "text-amber-300"}`}>
+              <span className={`text-right ${resolved ? "text-[var(--success)]" : "text-[var(--warning)]"}`}>
                 {resolved
                   ? `${item.position.lat_text} ${item.position.lon_text}`
                   : item.position?.status === "pending"
@@ -219,7 +226,7 @@ function EncounterMarker({
                     : "illustrative"}
               </span>
             </div>
-            <div className="mt-1 text-[8.5px] text-slate-500">Click for object detail</div>
+            <div className="mt-1 text-[8.5px] text-[var(--faint)]">Click for object detail</div>
           </div>
         </Html>
       )}
@@ -242,13 +249,16 @@ function SceneContent({
     [items],
   );
   const rings = useMemo(() => distanceRings(maxAu, logScale), [maxAu, logScale]);
+  const keyLight = useThemeColor("--text", "#e6f3ff");
+  const fillLight = useThemeColor("--info", "#a8dfff");
+  const rimLight = useThemeColor("--accent-2", "#b46cff");
 
   return (
     <Suspense fallback={null}>
       <ambientLight intensity={0.95} />
-      <directionalLight position={[4, 5, 3]} intensity={2.1} color="#e6f3ff" />
-      <pointLight position={[0, 0, 3]} intensity={0.9} color="#a8dfff" />
-      <pointLight position={[-3, -2, -4]} intensity={0.6} color="#B46CFF" />
+      <directionalLight position={[4, 5, 3]} intensity={2.1} color={keyLight} />
+      <pointLight position={[0, 0, 3]} intensity={0.9} color={fillLight} />
+      <pointLight position={[-3, -2, -4]} intensity={0.6} color={rimLight} />
       <Stars radius={60} depth={30} count={2600} factor={3.2} saturation={0} fade speed={0.3} />
       <Earth />
       {rings.map((ring, index) => (
@@ -294,7 +304,7 @@ export function EncounterScene({
     <div className="relative w-full overflow-hidden rounded-b-[18px]" style={{ height }}>
       <div
         className="absolute inset-0"
-        style={{ background: "radial-gradient(circle at 50% 45%, #0a1730 0%, #050912 65%, #02040a 100%)" }}
+        style={{ background: "radial-gradient(circle at 50% 45%, var(--bg-3) 0%, var(--bg-2) 55%, var(--bg) 100%)" }}
       />
       <Canvas
         key={resetKey}
@@ -306,31 +316,31 @@ export function EncounterScene({
       </Canvas>
 
       <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5 text-[9px]">
-        <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/20 bg-black/45 px-2 py-0.5 text-cyan-200/90">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22D3EE]" /> other NEO
+        <span className="inline-flex items-center gap-1 rounded-full border border-veil bg-veil px-2 py-0.5 text-[var(--accent)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" /> other NEO
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-red-400/20 bg-black/45 px-2 py-0.5 text-red-200/90">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B6B]" /> PHA
+        <span className="inline-flex items-center gap-1 rounded-full border border-veil bg-veil px-2 py-0.5 text-[var(--error)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--error)]" /> PHA
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/20 bg-black/45 px-2 py-0.5 text-amber-200/90">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FFBE55]" /> &lt; 1 lunar distance
+        <span className="inline-flex items-center gap-1 rounded-full border border-veil bg-veil px-2 py-0.5 text-[var(--warning)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--warning)]" /> &lt; 1 lunar distance
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-lime-300/20 bg-black/45 px-2 py-0.5 text-lime-200/90">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#B9F34A]" /> selected
+        <span className="inline-flex items-center gap-1 rounded-full border border-veil bg-veil px-2 py-0.5 text-[var(--accent-3)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-3)]" /> selected
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/20 bg-black/45 px-2 py-0.5 text-emerald-200/90">
-          <span className="h-1.5 w-1.5 rounded-full border border-emerald-300 bg-emerald-300/70" /> Horizons sub-point
+        <span className="inline-flex items-center gap-1 rounded-full border border-veil bg-veil px-2 py-0.5 text-[var(--success)]">
+          <span className="h-1.5 w-1.5 rounded-full border border-[var(--success)] bg-[var(--success)]" /> Horizons sub-point
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/45 px-2 py-0.5 text-slate-300/80">
+        <span className="inline-flex items-center gap-1 rounded-full border border-veil bg-veil px-2 py-0.5 text-[var(--muted)]">
           ✳ illustrative fallback
         </span>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 text-[9px] text-slate-400">
-        <span className="max-w-[74%] rounded-lg border border-white/10 bg-black/60 px-2.5 py-1.5 leading-snug text-slate-300/90 backdrop-blur-sm">
-          <strong className="text-slate-200">Distance:</strong> measured miss distance, mapped to a{" "}
+      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 text-[9px] text-[var(--muted)]">
+        <span className="max-w-[74%] rounded-lg border border-veil bg-veil-strong px-2.5 py-1.5 leading-snug text-[var(--muted)] backdrop-blur-sm">
+          <strong className="text-[var(--text)]">Distance:</strong> measured miss distance, mapped to a{" "}
           {logScale ? "logarithmic" : "linear"} radius and <em>not proportional</em> to the scene.{" "}
-          <strong className="text-slate-200">Sub-points:</strong>{" "}
+          <strong className="text-[var(--text)]">Sub-points:</strong>{" "}
           {items.length === 0
             ? "no encounters in view"
             : resolvedCount === items.length
@@ -338,14 +348,14 @@ export function EncounterScene({
               : `${resolvedCount} of ${items.length} resolved by JPL Horizons (derived from geocentric RA/Dec and GMST); ${pendingCount > 0 ? `${pendingCount} resolving, ` : ""}the rest use illustrative directions.`}{" "}
           Marker size and rings are illustrative.
         </span>
-        <span className="rounded border border-white/10 bg-black/40 px-2 py-0.5">
+        <span className="rounded border border-veil bg-veil px-2 py-0.5">
           drag to rotate · scroll to zoom
         </span>
       </div>
 
       {!items.length && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-center text-[11px] text-slate-300">
+          <div className="rounded-xl border border-veil bg-veil-strong px-4 py-3 text-center text-[11px] text-[var(--muted)]">
             No encounters match the active filters.
           </div>
         </div>

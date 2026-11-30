@@ -83,16 +83,16 @@ export function downloadChartSvg(containerId: string, filename: string) {
 }
 
 export const CRITERION_COLORS: Record<string, string> = {
-  delta_v: "#22D3EE",
-  duration: "#B46CFF",
-  diameter: "#FFBE55",
-  occ: "#B9F34A",
+  delta_v: "var(--accent)",
+  duration: "var(--accent-2)",
+  diameter: "var(--warning)",
+  occ: "var(--accent-3)",
 };
 
 export function scoreColor(score: number | undefined): string {
   if (score === undefined) return "var(--faint)";
-  if (score >= 0.75) return "#14F1C5";
-  if (score >= 0.5) return "#22D3EE";
-  if (score >= 0.3) return "#B46CFF";
-  return "#FF6B6B";
+  if (score >= 0.75) return "var(--success)";
+  if (score >= 0.5) return "var(--accent)";
+  if (score >= 0.3) return "var(--accent-2)";
+  return "var(--error)";
 }

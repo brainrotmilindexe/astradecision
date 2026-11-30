@@ -9,7 +9,7 @@ import { fmt, pct, scoreColor, shortName } from "../lib/format";
 import { CandidateRadar, ContributionBars } from "../components/charts";
 import { Badge, EmptyState, ErrorBox, Note, Panel, PanelHeader, PageHeader, Spinner } from "../components/ui";
 
-const PALETTE = ["#22D3EE", "#B46CFF", "#FFBE55", "#14F1C5", "#FF6B6B", "#B9F34A"];
+const PALETTE = ["var(--accent)", "var(--accent-2)", "var(--warning)", "var(--success)", "var(--error)", "var(--accent-3)"];
 
 export default function Compare() {
   const { status, config, setPreset, compareIds, toggleCompare, clearCompare } = useApp();

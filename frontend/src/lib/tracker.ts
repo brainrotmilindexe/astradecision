@@ -81,10 +81,10 @@ export function categoryOf(item: Pick<NeoApproachLike, "is_pha" | "miss_distance
 }
 
 export function categoryColor(category: NeoCategory, selected = false): string {
-  if (selected) return "#B9F34A";
-  if (category === "pha") return "#FF6B6B";
-  if (category === "close") return "#FFBE55";
-  return "#22D3EE";
+  if (selected) return "var(--accent-3)";
+  if (category === "pha") return "var(--error)";
+  if (category === "close") return "var(--warning)";
+  return "var(--accent)";
 }
 
 export function latLonToVector(latitudeDeg: number, longitudeDeg: number, radius: number): [number, number, number] {

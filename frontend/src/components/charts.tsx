@@ -153,8 +153,8 @@ export function LandscapeScatter({
           fill:
             colorKey === "pareto"
               ? c.pareto
-                ? "#14F1C5"
-                : "rgba(139,92,246,0.55)"
+                ? "var(--success)"
+                : "color-mix(in srgb, var(--accent-2) 55%, transparent)"
               : colorKey === "score"
                 ? `hsl(${170 + (1 - (c.score ?? 0)) * 180}, 85%, ${55 + (c.score ?? 0) * 10}%)`
                 : `hsl(${140 - (c.occ ?? 0) * 14}, 70%, 55%)`,
@@ -227,8 +227,8 @@ export function LandscapeScatter({
           {data.map((entry) => (
             <Cell
               key={entry.id}
-              fill={entry.selected ? "#FFBE55" : entry.fill}
-              stroke={entry.selected ? "#FFBE55" : entry.pareto ? "#14F1C5" : "rgba(180,108,255,0.4)"}
+              fill={entry.selected ? "var(--warning)" : entry.fill}
+              stroke={entry.selected ? "var(--warning)" : entry.pareto ? "var(--success)" : "color-mix(in srgb, var(--accent-2) 40%, transparent)"}
               strokeWidth={entry.selected ? 2 : entry.pareto ? 1.2 : 0.6}
               fillOpacity={entry.pareto ? 0.85 : 0.55}
             />
@@ -242,7 +242,7 @@ export function LandscapeScatter({
 export function ScoreHistogram({
   edges,
   counts,
-  color = "#22D3EE",
+  color = "var(--accent)",
 }: {
   edges: number[];
   counts: number[];
@@ -271,7 +271,7 @@ export function ScoreHistogram({
 export function RobustnessBars({
   data,
   valueKey = "top1_freq",
-  color = "#B46CFF",
+  color = "var(--accent-2)",
   limit = 15,
 }: {
   data: { name: string; top1_freq: number; top3_freq: number; top5_freq: number; mean_rank: number }[];
@@ -321,7 +321,7 @@ export function WeightSweepChart({
         <YAxis domain={[-1, 1]} tick={{ fill: "var(--faint)", fontSize: 10 }} stroke="var(--grid)" />
         <Tooltip contentStyle={tooltipStyle} formatter={(value: any) => [fmt(value, 3), "Spearman ρ"]} />
         {criteria.map((criterion) => (
-          <Line key={criterion} type="monotone" dataKey={criterion} stroke={colors[criterion] || "#22D3EE"}
+          <Line key={criterion} type="monotone" dataKey={criterion} stroke={colors[criterion] || "var(--accent)"}
                 strokeWidth={2} dot={{ r: 2 }} connectNulls />
         ))}
       </LineChart>
@@ -474,7 +474,7 @@ export function ParallelCoordinates({
         <polyline
           key={row.id}
           fill="none"
-          stroke={row.pareto ? "#14F1C5" : colors[criteria[0]] || "#8B5CF6"}
+          stroke={row.pareto ? "var(--success)" : colors[criteria[0]] || "var(--accent-2)"}
           strokeWidth={row.pareto ? 1.8 : 1}
           strokeOpacity={row.pareto ? 0.85 : 0.32}
           points={criteria.map((criterion, index) => `${x(index)},${y(row.normalized?.[criterion] ?? 0)}`).join(" ")}
@@ -495,7 +495,7 @@ export function CandidateRadar({
   criteria: string[];
   colors: Record<string, string>;
 }) {
-  const palette = ["#22D3EE", "#B46CFF", "#FFBE55", "#14F1C5", "#FF6B6B", "#B9F34A"];
+  const palette = ["var(--accent)", "var(--accent-2)", "var(--warning)", "var(--success)", "var(--error)", "var(--accent-3)"];
   const data = criteria.map((criterion) => {
     const row: Record<string, string | number> = { criterion };
     candidates.forEach((candidate) => {

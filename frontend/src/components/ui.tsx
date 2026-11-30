@@ -115,11 +115,11 @@ export function Badge({
 }) {
   const tones: Record<string, { color: string; bg: string; border: string }> = {
     neutral: { color: "var(--muted)", bg: "var(--surface-2)", border: "var(--border)" },
-    good: { color: "#0f9d75", bg: "rgba(20,241,197,0.12)", border: "rgba(20,241,197,0.35)" },
-    warn: { color: "#b26a00", bg: "rgba(255,190,85,0.14)", border: "rgba(255,190,85,0.4)" },
-    bad: { color: "#d63d3d", bg: "rgba(255,107,107,0.14)", border: "rgba(255,107,107,0.4)" },
-    info: { color: "#0e8ba0", bg: "rgba(34,211,238,0.13)", border: "rgba(34,211,238,0.35)" },
-    violet: { color: "#7c3aed", bg: "rgba(180,108,255,0.14)", border: "rgba(180,108,255,0.38)" },
+    good: { color: "var(--success)", bg: "color-mix(in srgb, var(--success) 12%, transparent)", border: "color-mix(in srgb, var(--success) 35%, transparent)" },
+    warn: { color: "var(--warning)", bg: "color-mix(in srgb, var(--warning) 14%, transparent)", border: "color-mix(in srgb, var(--warning) 40%, transparent)" },
+    bad: { color: "var(--error)", bg: "color-mix(in srgb, var(--error) 14%, transparent)", border: "color-mix(in srgb, var(--error) 40%, transparent)" },
+    info: { color: "var(--accent)", bg: "color-mix(in srgb, var(--accent) 13%, transparent)", border: "color-mix(in srgb, var(--accent) 35%, transparent)" },
+    violet: { color: "var(--accent-2)", bg: "color-mix(in srgb, var(--accent-2) 14%, transparent)", border: "color-mix(in srgb, var(--accent-2) 38%, transparent)" },
   };
   const palette = tones[tone];
   return (
@@ -146,7 +146,7 @@ export function ErrorBox({ error }: { error: unknown }) {
   return (
     <div
       className="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm"
-      style={{ borderColor: "rgba(255,107,107,0.4)", background: "rgba(255,107,107,0.08)", color: "#d63d3d" }}
+      style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)", background: "color-mix(in srgb, var(--error) 8%, transparent)", color: "var(--error)" }}
     >
       <AlertTriangle size={16} className="mt-0.5 shrink-0" />
       <div>
@@ -195,9 +195,9 @@ export function Note({
   children: ReactNode;
 }) {
   const map = {
-    info: { color: "#0e8ba0", bg: "rgba(34,211,238,0.07)", border: "rgba(34,211,238,0.25)", Icon: Info },
-    warn: { color: "#b26a00", bg: "rgba(255,190,85,0.09)", border: "rgba(255,190,85,0.3)", Icon: AlertTriangle },
-    good: { color: "#0f9d75", bg: "rgba(20,241,197,0.08)", border: "rgba(20,241,197,0.28)", Icon: CheckCircle2 },
+    info: { color: "var(--accent)", bg: "color-mix(in srgb, var(--accent) 7%, transparent)", border: "color-mix(in srgb, var(--accent) 25%, transparent)", Icon: Info },
+    warn: { color: "var(--warning)", bg: "color-mix(in srgb, var(--warning) 9%, transparent)", border: "color-mix(in srgb, var(--warning) 30%, transparent)", Icon: AlertTriangle },
+    good: { color: "var(--success)", bg: "color-mix(in srgb, var(--success) 8%, transparent)", border: "color-mix(in srgb, var(--success) 28%, transparent)", Icon: CheckCircle2 },
   } as const;
   const { color, bg, border, Icon } = map[tone];
   return (
@@ -278,7 +278,7 @@ export function Modal({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-veil-strong backdrop-blur-sm" onClick={onClose} />
       <div className="panel relative z-10 w-full overflow-hidden" style={{ maxWidth: width }}>
         <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: "var(--border)" }}>
           <h3 className="font-display text-base font-semibold">{title}</h3>

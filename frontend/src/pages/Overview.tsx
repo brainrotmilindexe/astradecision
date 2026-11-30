@@ -87,15 +87,15 @@ export default function Overview() {
       {rankQuery.isError && <div className="mb-4"><ErrorBox error={rankQuery.error} /></div>}
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <Stat label="NHATS candidates" value={fmtCompact(snapshot.nhats_count)} note={`Session query · ${Object.entries(snapshot.nhats_params).map(([k, v]) => `${k}=${v}`).join(" · ")}`} accent="#22D3EE" />
-        <Stat label="Ranked population" value={fmtCompact(rank?.population.ranked ?? snapshot.eligible_count)} note={`${rank?.population.excluded_missing_active_criteria ?? 0} excluded for missing active criteria`} accent="#B46CFF" />
-        <Stat label="SBDB matched" value={pct((snapshot.matched_count || 0) / Math.max(1, snapshot.nhats_count))} note={`${fmtCompact(snapshot.sbdb_count)} NEO records indexed`} accent="#14F1C5" />
-                    <Stat label="Pareto-efficient" value={rankQuery.isLoading ? "…" : fmtCompact(rank?.summary.pareto_count ?? 0)} note="Non-dominated on the active criteria" accent="#B9F34A" />
+        <Stat label="NHATS candidates" value={fmtCompact(snapshot.nhats_count)} note={`Session query · ${Object.entries(snapshot.nhats_params).map(([k, v]) => `${k}=${v}`).join(" · ")}`} accent="var(--accent)" />
+        <Stat label="Ranked population" value={fmtCompact(rank?.population.ranked ?? snapshot.eligible_count)} note={`${rank?.population.excluded_missing_active_criteria ?? 0} excluded for missing active criteria`} accent="var(--accent-2)" />
+        <Stat label="SBDB matched" value={pct((snapshot.matched_count || 0) / Math.max(1, snapshot.nhats_count))} note={`${fmtCompact(snapshot.sbdb_count)} NEO records indexed`} accent="var(--success)" />
+                    <Stat label="Pareto-efficient" value={rankQuery.isLoading ? "…" : fmtCompact(rank?.summary.pareto_count ?? 0)} note="Non-dominated on the active criteria" accent="var(--accent-3)" />
         <Stat
           label="Monte Carlo runs"
           value={fmtCompact(mcRuns.length)}
           note={latestMc ? `${fmtCompact(Number(latestMc.summary.simulations || 0))} simulations · ${relativeTime(latestMc.created_at)}` : "No robustness run recorded yet"}
-          accent="#FFBE55"
+          accent="var(--warning)"
         />
       </div>
 

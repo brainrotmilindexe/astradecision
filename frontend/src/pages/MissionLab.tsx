@@ -11,10 +11,10 @@ import { ContributionBars } from "../components/charts";
 import { Badge, EmptyState, ErrorBox, Field, Modal, Note, Panel, PanelHeader, PageHeader, Segmented, Spinner } from "../components/ui";
 
 const CRITERION_COLORS: Record<string, string> = {
-  delta_v: "#22D3EE",
-  duration: "#B46CFF",
-  diameter: "#FFBE55",
-  occ: "#B9F34A",
+  delta_v: "var(--accent)",
+  duration: "var(--accent-2)",
+  diameter: "var(--warning)",
+  occ: "var(--accent-3)",
 };
 
 export default function MissionLab() {
@@ -332,7 +332,7 @@ export default function MissionLab() {
                               {delta === 0 ? (
                                 <span className="metric text-[10px]" style={{ color: "var(--faint)" }}>—</span>
                               ) : (
-                                <span className="metric inline-flex items-center gap-0.5 text-[10.5px]" style={{ color: delta > 0 ? "#0f9d75" : "#d63d3d" }}>
+                                <span className="metric inline-flex items-center gap-0.5 text-[10.5px]" style={{ color: delta > 0 ? "var(--success)" : "var(--error)" }}>
                                   {delta > 0 ? <ArrowUp size={11} /> : <ArrowDown size={11} />}
                                   {Math.abs(delta)}
                                 </span>

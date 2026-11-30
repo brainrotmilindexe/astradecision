@@ -235,7 +235,7 @@ export default function Asteroids() {
                       <td className="metric">
                         {fmt(candidate.diameter_km, 4)}
                         {candidate.diameter_source !== "sbdb_published" && (
-                          <span className="ml-1 text-[9px] uppercase" style={{ color: "#FFBE55" }}>est</span>
+                          <span className="ml-1 text-[9px] uppercase" style={{ color: "var(--warning)" }}>est</span>
                         )}
                       </td>
                     )}

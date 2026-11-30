@@ -95,16 +95,16 @@ export default function Research() {
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Snapshot" value={rank?.dataset.snapshot_uid.slice(0, 8)} note={utcDate(rank?.dataset.created_at)} accent="#22D3EE" />
-        <Stat label="Ranked candidates" value={fmt(rank?.population.ranked, 0)} note={`${rank?.population.excluded_missing_active_criteria ?? 0} excluded`} accent="#B46CFF" />
-        <Stat label="Analyses persisted" value={runsQuery.data?.runs.length ?? "—"} note="ranking, Pareto, Monte Carlo, sensitivity" accent="#FFBE55" />
-        <Stat label="Exports generated" value={exportsQuery.data?.exports.length ?? 0} note="CSV · JSON · Markdown · ZIP" accent="#14F1C5" />
+        <Stat label="Snapshot" value={rank?.dataset.snapshot_uid.slice(0, 8)} note={utcDate(rank?.dataset.created_at)} accent="var(--accent)" />
+        <Stat label="Ranked candidates" value={fmt(rank?.population.ranked, 0)} note={`${rank?.population.excluded_missing_active_criteria ?? 0} excluded`} accent="var(--accent-2)" />
+        <Stat label="Analyses persisted" value={runsQuery.data?.runs.length ?? "—"} note="ranking, Pareto, Monte Carlo, sensitivity" accent="var(--warning)" />
+        <Stat label="Exports generated" value={exportsQuery.data?.exports.length ?? 0} note="CSV · JSON · Markdown · ZIP" accent="var(--success)" />
       </div>
 
       {rankQuery.isError && <div className="mb-4"><ErrorBox error={rankQuery.error} /></div>}
 
-      <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-4">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[1.5fr_1fr]">
+        <div className="min-w-0 space-y-4">
           <Panel>
             <PanelHeader title="Draft report sections" subtitle="Written from the verified analysis state; pending sections are not simulated" icon={<BookOpen size={15} />} />
             <div className="space-y-4 p-5 text-[12px] leading-relaxed" style={{ color: "var(--muted)" }}>
@@ -299,8 +299,8 @@ export default function Research() {
                             <YAxis tick={{ fontSize: 9 }} />
                             <Tooltip contentStyle={{ background: "var(--surface-2)", border: "1px solid var(--border)", fontSize: 11 }} />
                             <Legend wrapperStyle={{ fontSize: 10 }} />
-                            <Bar dataKey="focused" name="Focused" fill="#0891b2" />
-                            <Bar dataKey="broader" name="Broader" fill="#7c3aed" />
+                            <Bar dataKey="focused" name="Focused" fill="var(--accent)" />
+                            <Bar dataKey="broader" name="Broader" fill="var(--accent-2)" />
                           </BarChart>
                         </ResponsiveContainer>
                       </figure>
@@ -313,8 +313,8 @@ export default function Research() {
                             <YAxis tick={{ fontSize: 9 }} />
                             <Tooltip contentStyle={{ background: "var(--surface-2)", border: "1px solid var(--border)", fontSize: 11 }} />
                             <Legend wrapperStyle={{ fontSize: 10 }} />
-                            <Bar dataKey="focused" name="Focused" fill="#0891b2" />
-                            <Bar dataKey="broader" name="Broader" fill="#7c3aed" />
+                            <Bar dataKey="focused" name="Focused" fill="var(--accent)" />
+                            <Bar dataKey="broader" name="Broader" fill="var(--accent-2)" />
                           </BarChart>
                         </ResponsiveContainer>
                       </figure>
@@ -326,7 +326,7 @@ export default function Research() {
                             <XAxis dataKey="name" tick={{ fontSize: 9 }} />
                             <YAxis tick={{ fontSize: 9 }} />
                             <Tooltip contentStyle={{ background: "var(--surface-2)", border: "1px solid var(--border)", fontSize: 11 }} />
-                            <Bar dataKey="count" name="Candidates" fill="#0d9488" />
+                            <Bar dataKey="count" name="Candidates" fill="var(--accent-3)" />
                           </BarChart>
                         </ResponsiveContainer>
                       </figure>
@@ -367,7 +367,7 @@ export default function Research() {
           </Panel>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel>
             <PanelHeader title="Export studio" subtitle="Every export is generated from the snapshot and current configuration" />
             <div className="grid gap-2 p-4">

@@ -8,19 +8,18 @@ import {
   FileText,
   LayoutDashboard,
   Menu,
-  Moon,
   Orbit,
   Radar,
   ScatterChart,
   Search,
   SlidersHorizontal,
-  Sun,
   TerminalSquare,
   X,
 } from "lucide-react";
 import clsx from "clsx";
 import { useApp } from "../context/AppContext";
 import { relativeTime } from "../lib/format";
+import { ThemeSelector } from "./ThemeSelector";
 
 const NAV = [
   {
@@ -59,14 +58,14 @@ function Logo() {
     <div className="flex items-center gap-3 px-5 py-5">
       <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden>
         <circle cx="20" cy="20" r="18" stroke="var(--border-strong)" strokeWidth="1" />
-        <ellipse cx="20" cy="20" rx="18" ry="7" stroke="#22D3EE" strokeWidth="1.2" transform="rotate(-28 20 20)" />
-        <ellipse cx="20" cy="20" rx="18" ry="7" stroke="#B46CFF" strokeWidth="1" transform="rotate(32 20 20)" opacity="0.7" />
+        <ellipse cx="20" cy="20" rx="18" ry="7" stroke="var(--accent)" strokeWidth="1.2" transform="rotate(-28 20 20)" />
+        <ellipse cx="20" cy="20" rx="18" ry="7" stroke="var(--accent-2)" strokeWidth="1" transform="rotate(32 20 20)" opacity="0.7" />
         <circle cx="20" cy="20" r="4.6" fill="url(#g)" />
-        <circle cx="34" cy="14" r="2" fill="#FFBE55" />
+        <circle cx="34" cy="14" r="2" fill="var(--warning)" />
         <defs>
           <linearGradient id="g" x1="14" y1="14" x2="26" y2="26">
-            <stop stopColor="#14F1C5" />
-            <stop offset="1" stopColor="#8B5CF6" />
+            <stop stopColor="var(--success)" />
+            <stop offset="1" stopColor="var(--accent-2)" />
           </linearGradient>
         </defs>
       </svg>
@@ -81,7 +80,7 @@ function Logo() {
 }
 
 export function Shell() {
-  const { theme, toggleTheme, status, compareIds } = useApp();
+  const { status, compareIds, theme, themeMode, setTheme, resumeAutoRotation } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState("");
   const location = useLocation();
@@ -162,7 +161,7 @@ export function Shell() {
       {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-0 bg-veil-strong" onClick={() => setMobileOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-[280px] overflow-y-auto border-r"
                  style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
             <div className="flex items-center justify-between">
@@ -224,7 +223,7 @@ export function Shell() {
           <div className="chip" title={status?.snapshot ? `Snapshot ${status.snapshot.snapshot_uid}` : "No dataset"}>
             <span
               className="inline-block h-1.5 w-1.5 rounded-full"
-              style={{ background: !status?.has_data ? "#FF6B6B" : snapshotHealthy ? "#14F1C5" : "#FFBE55" }}
+              style={{ background: !status?.has_data ? "var(--error)" : snapshotHealthy ? "var(--success)" : "var(--warning)" }}
             />
             {status?.has_data
               ? `${status.stale ? "Cached" : "Live"} · ${relativeTime(status.snapshot?.created_at)}`
@@ -236,9 +235,7 @@ export function Shell() {
             <span className="metric">{compareIds.length}</span>
           </NavLink>
 
-          <button className="btn !px-2.5 !py-1.5" onClick={toggleTheme} aria-label="Toggle colour theme">
-            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
+          <ThemeSelector theme={theme} mode={themeMode} onSelect={setTheme} onResume={resumeAutoRotation} />
         </header>
 
         <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 md:py-6">

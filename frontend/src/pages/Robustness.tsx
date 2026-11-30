@@ -207,14 +207,14 @@ export default function Robustness() {
           {mc && stability && (
             <>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <Stat label="Top-1 leader share" value={pct(stability.leader_top1_freq, 1)} note="Highest observed win frequency" accent="#14F1C5" />
-                <Stat label="Distinct winners" value={stability.distinct_winners} note={`of ${mc.candidate_count} candidates`} accent="#B46CFF" />
-                <Stat label="Mean rank σ" value={fmt(stability.mean_rank_std, 2)} note="Average rank dispersion" accent="#FFBE55" />
+                <Stat label="Top-1 leader share" value={pct(stability.leader_top1_freq, 1)} note="Highest observed win frequency" accent="var(--success)" />
+                <Stat label="Distinct winners" value={stability.distinct_winners} note={`of ${mc.candidate_count} candidates`} accent="var(--accent-2)" />
+                <Stat label="Mean rank σ" value={fmt(stability.mean_rank_std, 2)} note="Average rank dispersion" accent="var(--warning)" />
                 <Stat
                   label="Top-1 entropy"
                   value={fmt(stability.top1_entropy_normalised, 3)}
                   note="Normalised 0–1; higher = less concentrated"
-                  accent="#B9F34A"
+                  accent="var(--accent-3)"
                 />
               </div>
 
@@ -240,7 +240,7 @@ export default function Robustness() {
                     <RobustnessBars
                       data={sorted.map((candidate) => ({ ...candidate, name: shortName(candidate) }))}
                       valueKey={frequency}
-                      color={frequency === "top1_freq" ? "#B46CFF" : "#22D3EE"}
+                      color={frequency === "top1_freq" ? "var(--accent-2)" : "var(--accent)"}
                       limit={15}
                     />
                   </div>
@@ -285,7 +285,7 @@ export default function Robustness() {
                   <RankHeatmap rows={mc.rank_distribution} simulations={mc.simulations} />
                   <div className="mt-2 flex items-center gap-2 text-[10px]" style={{ color: "var(--faint)" }}>
                     <span>0%</span>
-                    <div className="h-2 flex-1 rounded" style={{ background: "linear-gradient(90deg, rgba(34,211,238,0.12), rgba(34,211,238,0.97))" }} />
+                    <div className="h-2 flex-1 rounded" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 97%, transparent))" }} />
                     <span>100%</span>
                   </div>
                 </div>
@@ -301,7 +301,7 @@ export default function Robustness() {
                           <span>{winner.des_full || winner.des}</span>
                           <span className="metric">{pct(winner.frequency, 2)} · {fmtCompact(winner.count)}</span>
                         </div>
-                        <ProgressBar value={winner.frequency * 100} tone="#B46CFF" />
+                        <ProgressBar value={winner.frequency * 100} tone="var(--accent-2)" />
                       </div>
                     ))}
                   </div>
@@ -314,7 +314,7 @@ export default function Robustness() {
                       <WeightSweepChart
                         sweeps={sensitivityQuery.data.result.weight_sensitivity.sweeps}
                         criteria={sensitivityQuery.data.result.weight_sensitivity.criteria}
-                        colors={{ delta_v: "#22D3EE", duration: "#B46CFF", diameter: "#FFBE55", occ: "#B9F34A" }}
+                        colors={{ delta_v: "var(--accent)", duration: "var(--accent-2)", diameter: "var(--warning)", occ: "var(--accent-3)" }}
                       />
                     ) : (
                       <Spinner label="Computing sensitivity sweeps…" />

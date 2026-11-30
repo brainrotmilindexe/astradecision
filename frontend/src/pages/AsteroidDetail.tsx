@@ -67,12 +67,12 @@ export default function AsteroidDetail() {
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        <Stat label="Composite rank" value={context.rank ?? "—"} note={`of ${context.ranked_population ?? 0} ranked`} accent="#22D3EE" />
+        <Stat label="Composite rank" value={context.rank ?? "—"} note={`of ${context.ranked_population ?? 0} ranked`} accent="var(--accent)" />
         <Stat label="Score" value={fmt(context.score, 4)} note={config.presetName} accent={scoreColor(context.score)} />
-        <Stat label="Delta-v" value={fmt(candidate.min_dv_km_s, 3)} note="km/s · min-Δv opportunity" accent="#22D3EE" />
-        <Stat label="Duration" value={fmt(candidate.min_dv_duration_days, 0)} note="days · same opportunity" accent="#B46CFF" />
-        <Stat label="Diameter" value={fmt(candidate.diameter_km, 4)} note={`km · ${candidate.diameter_source || "unavailable"}`} accent="#FFBE55" />
-        <Stat label="Orbit condition" value={candidate.occ ?? "—"} note="code 0–9 (lower is better)" accent="#B9F34A" />
+        <Stat label="Delta-v" value={fmt(candidate.min_dv_km_s, 3)} note="km/s · min-Δv opportunity" accent="var(--accent)" />
+        <Stat label="Duration" value={fmt(candidate.min_dv_duration_days, 0)} note="days · same opportunity" accent="var(--accent-2)" />
+        <Stat label="Diameter" value={fmt(candidate.diameter_km, 4)} note={`km · ${candidate.diameter_source || "unavailable"}`} accent="var(--warning)" />
+        <Stat label="Orbit condition" value={candidate.occ ?? "—"} note="code 0–9 (lower is better)" accent="var(--accent-3)" />
       </div>
 
       {context.excluded_reason && (

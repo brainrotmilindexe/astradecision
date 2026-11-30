@@ -46,8 +46,8 @@ export default function Methodology() {
         actions={<Link to="/research" className="btn btn-primary">Research workspace <ArrowRight size={15} /></Link>}
       />
 
-      <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-4">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[1.5fr_1fr]">
+        <div className="min-w-0 space-y-4">
           <Panel>
             <PanelHeader title="A. Rocket equation" icon={<FunctionSquare size={15} />} subtitle="Why delta-v is a propulsion proxy, and what this platform does not compute" />
             <div className="p-5 text-[12px] leading-relaxed" style={{ color: "var(--muted)" }}>
@@ -188,7 +188,7 @@ export default function Methodology() {
                     normalized: step.normalized,
                     weight: step.weight,
                     contribution: step.contribution,
-                    color: step.direction === "cost" ? "#22D3EE" : "#FFBE55",
+                    color: step.direction === "cost" ? "var(--accent)" : "var(--warning)",
                     exploratory: step.criterion === "occ",
                   }))} score={example.score} />
                   <div className="mt-2 rounded-lg px-3 py-2 text-[10.5px]" style={{ background: "var(--surface-3)" }}>
@@ -254,7 +254,7 @@ export default function Methodology() {
           </Panel>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel>
             <PanelHeader title="Current model configuration" subtitle="Exactly what the backend is evaluating" />
             <div className="space-y-2 p-4 text-[11px]">

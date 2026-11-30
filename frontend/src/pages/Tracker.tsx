@@ -146,7 +146,7 @@ function TrackerDetail({
         </div>
         {position?.status === "resolved" ? (
           <>
-            <div className="metric mt-1 text-[15px] text-emerald-400">
+            <div className="metric mt-1 text-[15px] text-[var(--success)]">
               {position.lat_text} · {position.lon_text}
             </div>
             <div className="mt-1 text-[9.5px] leading-relaxed" style={{ color: "var(--muted)" }}>
@@ -507,14 +507,14 @@ export default function Tracker() {
         {feed.data && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2.5 text-[10px]" style={{ borderColor: "var(--border)", color: "var(--faint)" }}>
             <span className="inline-flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: feed.data.stale ? "#FFBE55" : "#14F1C5" }} />
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: feed.data.stale ? "var(--warning)" : "var(--success)" }} />
               {feed.data.stale ? "Stale cached window" : feed.data.cached ? "Cached NeoWs response" : "Live NeoWs response"}
             </span>
             <span>{feed.data.source.name}</span>
             <span>· updated {utcDate(feed.data.last_updated)} ({relativeTime(feed.data.last_updated)})</span>
             <span>· {feed.data.window.api_windows} API {feed.data.window.api_windows === 1 ? "window" : "windows"}</span>
             {feed.data.completeness && (
-              <span className={feed.data.completeness.complete ? "text-emerald-600" : "text-amber-600"}>
+              <span className={feed.data.completeness.complete ? "text-[var(--success)]" : "text-[var(--warning)]"}>
                 · {feed.data.completeness.normalised_approaches}/{feed.data.completeness.raw_approaches} raw
                 approaches retained
                 {feed.data.completeness.complete ? " (complete)" : " (not complete)"}
@@ -531,7 +531,7 @@ export default function Tracker() {
               {feed.data.position_summary.unavailable ? ` (${feed.data.position_summary.unavailable} fallback)` : ""}
             </span>
             {feed.data.warnings.length > 0 && (
-              <span className="text-[#b26a00]">· {feed.data.warnings.length} warning(s)</span>
+              <span className="text-[var(--warning)]">· {feed.data.warnings.length} warning(s)</span>
             )}
           </div>
         )}
@@ -557,9 +557,9 @@ export default function Tracker() {
         <div className="mb-4">
           <div
             className="rounded-xl border px-4 py-3 text-[11.5px] leading-relaxed"
-            style={{ borderColor: "rgba(255,190,85,0.45)", background: "rgba(255,190,85,0.10)", color: "var(--muted)" }}
+            style={{ borderColor: "color-mix(in srgb, var(--warning) 45%, transparent)", background: "color-mix(in srgb, var(--warning) 10%, transparent)", color: "var(--muted)" }}
           >
-            <div className="mb-1 flex items-center gap-1.5 font-semibold" style={{ color: "#b26a00" }}>
+            <div className="mb-1 flex items-center gap-1.5 font-semibold" style={{ color: "var(--warning)" }}>
               <AlertTriangle size={14} />
               {feed.data.coverage.partial
                 ? "Partial data: some dates could not be retrieved"
@@ -619,10 +619,10 @@ export default function Tracker() {
       {feed.data && (
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat label="Encounters in window" value={fmt(feed.data.counts.approaches, 0)} note={`${feed.data.counts.unique_objects} unique objects · ${feed.data.window.days} days`} accent="#22D3EE" />
-            <Stat label="Potentially hazardous" value={fmt(feed.data.counts.pha_objects, 0)} note="Orbit classification, not impact risk" accent="#FF6B6B" />
-            <Stat label="Closest approach" value={feed.data.extremes.closest ? `${feed.data.extremes.closest.miss_distance_au.toFixed(4)} AU` : "—"} note={feed.data.extremes.closest ? `${feed.data.extremes.closest.des} · ${lunarLabel(feed.data.extremes.closest.miss_distance_lunar)}` : "No approaches"} accent="#B9F34A" />
-            <Stat label="Fastest encounter" value={feed.data.extremes.fastest ? `${fmt(feed.data.extremes.fastest.velocity_km_s, 1)} km/s` : "—"} note={feed.data.extremes.fastest?.des || "No approaches"} accent="#FFBE55" />
+            <Stat label="Encounters in window" value={fmt(feed.data.counts.approaches, 0)} note={`${feed.data.counts.unique_objects} unique objects · ${feed.data.window.days} days`} accent="var(--accent)" />
+            <Stat label="Potentially hazardous" value={fmt(feed.data.counts.pha_objects, 0)} note="Orbit classification, not impact risk" accent="var(--error)" />
+            <Stat label="Closest approach" value={feed.data.extremes.closest ? `${feed.data.extremes.closest.miss_distance_au.toFixed(4)} AU` : "—"} note={feed.data.extremes.closest ? `${feed.data.extremes.closest.des} · ${lunarLabel(feed.data.extremes.closest.miss_distance_lunar)}` : "No approaches"} accent="var(--accent-3)" />
+            <Stat label="Fastest encounter" value={feed.data.extremes.fastest ? `${fmt(feed.data.extremes.fastest.velocity_km_s, 1)} km/s` : "—"} note={feed.data.extremes.fastest?.des || "No approaches"} accent="var(--warning)" />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
@@ -813,7 +813,7 @@ export default function Tracker() {
               icon={<Info size={15} />}
             />
             <div className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-4">
-              <Disclosure title="Measured · NeoWs + Horizons" tone="#14F1C5">
+              <Disclosure title="Measured · NeoWs + Horizons" tone="var(--success)">
                 <ul className="space-y-1.5">
                   <li>Close-approach date and time (UTC) and epoch from NASA NeoWs.</li>
                   <li>Geocentric relative velocity and miss distance to Earth&apos;s <em>centre</em>.</li>
@@ -822,7 +822,7 @@ export default function Tracker() {
                   <li>JPL Horizons geocentric astrometric RA/Dec at the encounter epoch, used for resolved sub-points.</li>
                 </ul>
               </Disclosure>
-              <Disclosure title="Derived · display calculations" tone="#22D3EE">
+              <Disclosure title="Derived · display calculations" tone="var(--accent)">
                 <ul className="space-y-1.5">
                   <li>Diameter range is estimated by NeoWs from H and an assumed albedo; the mean is the midpoint of that range.</li>
                   <li>Unit conversions and the miss-distance sort use the reported values without adjustment.</li>
@@ -831,14 +831,14 @@ export default function Tracker() {
                   <li>Resolved sub-point = Horizons RA/Dec rotated by Greenwich Mean Sidereal Time to geocentric latitude and east longitude. Light-time, polar motion and Earth&apos;s oblateness are not modelled.</li>
                 </ul>
               </Disclosure>
-              <Disclosure title="Illustrative · fallback only" tone="#FFBE55">
+              <Disclosure title="Illustrative · fallback only" tone="var(--warning)">
                 <ul className="space-y-1.5">
                   <li>Markers with a Horizons sub-point do <strong>not</strong> use fabricated directions. Objects Horizons cannot resolve keep a deterministic, hash-based direction explicitly labelled “illustrative fallback”.</li>
                   <li>No trajectory is inferred from NeoWs: NeoWs publishes encounter geometry, not a state vector, so no flight path or direction arrow is drawn.</li>
                   <li>Reference rings are distance guides only. Asteroids are drawn as spheres, not shape models.</li>
                 </ul>
               </Disclosure>
-              <Disclosure title="Not provided · read carefully" tone="#FF6B6B">
+              <Disclosure title="Not provided · read carefully" tone="var(--error)">
                 <ul className="space-y-1.5">
                   <li>No impact probability, risk corridor or collision forecast.</li>
                   <li>No uncertainty ellipse, ephemeris fit, terrain impact point or non-Earth encounters.</li>

@@ -174,7 +174,7 @@ export default function Pipeline() {
                   {Object.entries(connectivity.sources || {}).map(([source, info]: [string, any]) => (
                     <div key={source} className="flex items-center justify-between rounded-lg border px-3 py-2 text-[11px]" style={{ borderColor: "var(--border)" }}>
                       <span className="flex items-center gap-2">
-                        {info.ok ? <CheckCircle2 size={14} style={{ color: "#14F1C5" }} /> : <XCircle size={14} style={{ color: "#FF6B6B" }} />}
+                        {info.ok ? <CheckCircle2 size={14} style={{ color: "var(--success)" }} /> : <XCircle size={14} style={{ color: "var(--error)" }} />}
                         <span className="uppercase tracking-wide">{source}</span>
                       </span>
                       <span className="metric text-[10px]" style={{ color: "var(--muted)" }}>
@@ -224,8 +224,8 @@ export default function Pipeline() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-[12px] font-medium">
                     {job.status === "running" ? <CircleDashed size={13} className="animate-spin" style={{ color: "var(--accent)" }} /> :
-                      job.status === "succeeded" ? <CheckCircle2 size={13} style={{ color: "#14F1C5" }} /> :
-                        job.status === "failed" ? <XCircle size={13} style={{ color: "#FF6B6B" }} /> :
+                      job.status === "succeeded" ? <CheckCircle2 size={13} style={{ color: "var(--success)" }} /> :
+                        job.status === "failed" ? <XCircle size={13} style={{ color: "var(--error)" }} /> :
                           <CircleDashed size={13} style={{ color: "var(--faint)" }} />}
                     {KIND_LABELS[job.kind] || job.kind}
                   </span>
@@ -234,7 +234,7 @@ export default function Pipeline() {
                   </Badge>
                 </div>
                 <div className="mt-1 text-[10.5px]" style={{ color: "var(--muted)" }}>{job.message}</div>
-                <div className="mt-1.5"><ProgressBar value={job.progress} tone={job.status === "failed" ? "#FF6B6B" : job.status === "succeeded" ? "#14F1C5" : "var(--accent)"} /></div>
+                <div className="mt-1.5"><ProgressBar value={job.progress} tone={job.status === "failed" ? "var(--error)" : job.status === "succeeded" ? "var(--success)" : "var(--accent)"} /></div>
                 <div className="metric mt-1 flex justify-between text-[9px]" style={{ color: "var(--faint)" }}>
                   <span>{job.uid.slice(0, 8)}… · stage {job.stage}</span>
                   <span>{relativeTime(job.created_at)} · {fmt(job.progress, 0)}%</span>
@@ -286,9 +286,9 @@ export default function Pipeline() {
                         key={stage}
                         className="rounded-full border px-2 py-0.5 text-[9.5px]"
                         style={{
-                          borderColor: done ? "rgba(20,241,197,0.4)" : isCurrent ? "var(--border-strong)" : "var(--border)",
-                          background: done ? "rgba(20,241,197,0.1)" : isCurrent ? "rgba(34,211,238,0.1)" : "transparent",
-                          color: done ? "#0f9d75" : isCurrent ? "var(--accent)" : "var(--faint)",
+                          borderColor: done ? "color-mix(in srgb, var(--success) 40%, transparent)" : isCurrent ? "var(--border-strong)" : "var(--border)",
+                          background: done ? "color-mix(in srgb, var(--success) 10%, transparent)" : isCurrent ? "color-mix(in srgb, var(--accent) 10%, transparent)" : "transparent",
+                          color: done ? "var(--success)" : isCurrent ? "var(--accent)" : "var(--faint)",
                         }}
                       >
                         {stage}

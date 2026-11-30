@@ -1,4 +1,5 @@
 name: apply-material-system
+# applies the material/texture patch staged at the transfer URL
 on:
   push:
     branches: [main]

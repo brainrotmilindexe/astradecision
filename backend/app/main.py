@@ -17,7 +17,13 @@ from app.api import (
     routes_profiles,
     routes_tracker,
 )
-from app.core.config import APP_VERSION, AUTO_ACQUIRE, CORS_ORIGINS, STATIC_DIR
+from app.core.config import (
+    APP_VERSION,
+    AUTO_ACQUIRE,
+    AUTO_ACQUIRE_PARAMS,
+    CORS_ORIGINS,
+    STATIC_DIR,
+)
 from app.core.logging import configure_logging, get_logger
 from app.database.session import init_db
 from app.services import horizons
@@ -84,7 +90,7 @@ def _seed_if_empty() -> None:
     if has_data:
         return
     try:
-        uid = launch("acquire", {})
+        uid = launch("acquire", dict(AUTO_ACQUIRE_PARAMS))
         logger.info("empty dataset: queued initial acquisition job %s", uid)
     except Exception:  # noqa: BLE001 - startup must not fail because of seeding
         logger.exception("could not queue initial acquisition")

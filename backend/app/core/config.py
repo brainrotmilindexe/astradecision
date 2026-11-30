@@ -63,6 +63,15 @@ DEFAULT_POPULATION_PARAMS: dict[str, object] = {
     "launch": "2020-2045",
 }
 
+# Wide research population loaded by the automatic first-run seed, matching the
+# published 7,000+ object snapshot rather than the narrow interactive default.
+AUTO_ACQUIRE_PARAMS: dict[str, object] = {
+    "dv": 12,
+    "dur": 450,
+    "stay": 8,
+    "launch": "2020-2045",
+}
+
 SBDB_NEO_FIELDS = [
     "full_name",
     "pdes",

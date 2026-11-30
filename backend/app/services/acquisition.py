@@ -1,6 +1,7 @@
 """Dataset acquisition pipeline: retrieve, snapshot, match, clean, persist."""
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import time
@@ -118,6 +119,15 @@ def acquire_snapshot(db: Session, params: dict | None = None, progress=None) -> 
             progress=42,
             checksum=sbdb_result.checksum,
         )
+        # Keep only the small values needed later: both raw payloads together are
+        # tens of megabytes, and holding them through matching pushes a 512 MB
+        # instance over its limit once the wide population is in memory.
+        nhats_count = len(nhats_rows)
+        sbdb_count = len(sbdb_rows)
+        nhats_version = summary.version
+        sbdb_version = sbdb_result.version
+        nhats_meta = summary.meta()
+        sbdb_meta = sbdb_result.meta()
 
         record("raw_snapshot", "Writing verbatim raw API responses", progress=46)
         raw_dir = RAW_DIR / snapshot.uid
@@ -138,43 +148,54 @@ def acquire_snapshot(db: Session, params: dict | None = None, progress=None) -> 
             f"{nhats_checksum}:{sbdb_checksum}".encode("utf-8")
         ).hexdigest()
         db.commit()
+        # Raw payloads are on disk now; drop them before the match runs.
+        summary = None
+        sbdb_result = None
+        gc.collect()
 
         record("matching", "Matching NHATS designations against SBDB identifiers", progress=52)
         built = cleaning.match_and_build(nhats_rows, sbdb_rows)
         validation = built["validation"]
+        candidates = built["candidates"]
+        exclusions = built["exclusions"]
+        del built, nhats_rows, sbdb_rows
+        gc.collect()
 
         record(
             "cleaning",
-            f"Built {len(built['candidates'])} candidate records; "
+            f"Built {len(candidates)} candidate records; "
             f"{validation['excluded_records']} excluded for missing core criteria",
             progress=64,
         )
         record("validation", "Validating ranges, duplicates and missing-data policy", progress=70)
 
         db.query(Asteroid).filter(Asteroid.snapshot_id == snapshot.id).delete()
-        to_insert = []
-        for candidate in built["candidates"]:
-            values = {k: v for k, v in candidate.items() if k in MODEL_COLUMNS}
-            to_insert.append(Asteroid(snapshot_id=snapshot.id, **values))
-        db.add_all(to_insert)
+        rows = [
+            {**{k: v for k, v in candidate.items() if k in MODEL_COLUMNS}, "snapshot_id": snapshot.id}
+            for candidate in candidates
+        ]
+        del candidates
+        gc.collect()
+        # Bulk mappings skip one ORM instance per candidate (~7,000 objects for
+        # the wide population), which is the difference between fitting in
+        # 512 MB and being killed during the first seed.
+        db.bulk_insert_mappings(Asteroid, rows)
         db.commit()
-        record("persistence", f"Persisted {len(to_insert)} candidate rows", progress=84)
+        record("persistence", f"Persisted {len(rows)} candidate rows", progress=84)
+        del rows
+        gc.collect()
 
-        snapshot.nhats_count = len(nhats_rows)
-        snapshot.sbdb_count = len(sbdb_rows)
+        snapshot.nhats_count = nhats_count
+        snapshot.sbdb_count = sbdb_count
         snapshot.matched_count = validation["matched_records"]
         snapshot.eligible_count = validation["eligible_records"]
         snapshot.excluded_count = validation["excluded_records"]
         snapshot.duplicate_count = validation["duplicates_removed"]
-        snapshot.nhats_version = summary.version
-        snapshot.sbdb_version = sbdb_result.version
+        snapshot.nhats_version = nhats_version
+        snapshot.sbdb_version = sbdb_version
         snapshot.validation_report = validation
-        snapshot.exclusion_log = built["exclusions"]
-        snapshot.source_health = {
-            "checks": health,
-            "nhats": summary.meta(),
-            "sbdb": sbdb_result.meta(),
-        }
+        snapshot.exclusion_log = exclusions
+        snapshot.source_health = {"checks": health, "nhats": nhats_meta, "sbdb": sbdb_meta}
         snapshot.status = "complete"
         snapshot.completed_at = datetime.now(timezone.utc)
         snapshot.transformation_log = list(log) + [

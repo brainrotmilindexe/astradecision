@@ -21,7 +21,9 @@ import numpy as np
 
 MODEL_VERSION = "mcda-1.0.0"
 MAX_HISTOGRAM_CANDIDATES = 100
-MAX_CHUNK_ELEMENTS = 4_000_000
+# Keep each (simulations x candidates) working set small enough for a 512 MB
+# instance: scores, sort order and ranks are all live at once.
+MAX_CHUNK_ELEMENTS = 1_500_000
 
 
 def sample_dirichlet(alpha: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
@@ -39,7 +41,7 @@ def sample_dirichlet(alpha: np.ndarray, n: int, rng: np.random.Generator) -> np.
 
 
 def _chunk_size(n: int, requested: int) -> int:
-    """Keep each (sims x candidates) working set under ~4M float64 elements."""
+    """Keep each (sims x candidates) working set under the element budget."""
     return max(1, min(int(requested), max(1, MAX_CHUNK_ELEMENTS // max(1, n))))
 
 
@@ -102,7 +104,8 @@ def monte_carlo_weights(
             top_counts[kk] += counts
 
         rank_sum += ranks.sum(axis=0)
-        rank_sq += (ranks.astype(float) ** 2).sum(axis=0)
+        # Integer square avoids a second float copy of the full rank matrix.
+        rank_sq += (ranks * ranks).sum(axis=0).astype(float)
         score_sum += scores.sum(axis=0)
         score_sq += (scores ** 2).sum(axis=0)
         score_min = np.minimum(score_min, scores.min(axis=0))

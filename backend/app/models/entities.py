@@ -62,8 +62,11 @@ class Snapshot(Base):
     source_health: Mapped[dict] = mapped_column(JSON, default=dict)
     software_version: Mapped[str] = mapped_column(String(32), default="")
 
+    # Lazy by default: candidates are always queried by snapshot_id, and eager
+    # loading pulled ~7,000 rows (and their ORM objects) into every request that
+    # merely read snapshot metadata, which cost seconds and hundreds of MB.
     asteroids: Mapped[list["Asteroid"]] = relationship(
-        back_populates="snapshot", cascade="all, delete-orphan", lazy="selectin"
+        back_populates="snapshot", cascade="all, delete-orphan", lazy="select"
     )
 
 
@@ -118,8 +121,11 @@ class Asteroid(Base):
     missing_fields: Mapped[list] = mapped_column(JSON, default=list)
     quality_flags: Mapped[list] = mapped_column(JSON, default=list)
     exclusion_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
-    raw_nhats: Mapped[dict] = mapped_column(JSON, default=dict)
-    raw_sbdb: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Deferred: the verbatim per-object payloads are only used by the single
+    # candidate detail view. Loading them with every ranking/Monte Carlo query
+    # meant reading tens of MB of JSON per request.
+    raw_nhats: Mapped[dict] = mapped_column(JSON, default=dict, deferred=True)
+    raw_sbdb: Mapped[dict] = mapped_column(JSON, default=dict, deferred=True)
 
     snapshot: Mapped[Snapshot] = relationship(back_populates="asteroids")
 

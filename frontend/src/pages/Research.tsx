@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BookOpen, Download, FileText, Package } from "lucide-react";
 import { useAnalysisConfig, useApp } from "../context/AppContext";
 import { api } from "../lib/api";
@@ -45,6 +46,7 @@ export default function Research() {
   });
   const runsQuery = useQuery({ queryKey: ["runs", "research"], queryFn: () => api.runs(), enabled: Boolean(status?.has_data) });
   const exportsQuery = useQuery({ queryKey: ["exports"], queryFn: api.exports, enabled: Boolean(status?.has_data) });
+  const experimentsQuery = useQuery({ queryKey: ["experiments"], queryFn: api.experiments });
 
   const mcRun = (runsQuery.data?.runs || []).find((run) => run.kind === "monte_carlo");
   const paretoRun = (runsQuery.data?.runs || []).find((run) => run.kind === "pareto");
@@ -67,6 +69,7 @@ export default function Research() {
   const rank = rankQuery.data;
   const stats = statisticsQuery.data?.result;
   const mc = mcQuery.data?.result;
+  const experiment = experimentsQuery.data?.experiments?.[0];
 
   const exportButtons: { label: string; body: Record<string, unknown>; icon?: React.ReactNode }[] = [
     { label: "Rankings CSV", body: { kind: "rankings", format: "csv", ...analysisConfig } },
@@ -251,6 +254,91 @@ export default function Research() {
                   <div>Normalisation <span className="metric">{config.normalization}</span> · weights <span className="metric">{JSON.stringify(rank?.weights)}</span></div>
                   <div>Input digest <span className="metric">{String(rank?.model.input_digest || "").slice(0, 32)}…</span></div>
                 </div>
+              </section>
+
+              <section>
+                <h3 className="font-display text-sm font-semibold" style={{ color: "var(--text)" }}>9. Accessibility constraints experiment (Experiment 1)</h3>
+                {experiment ? (
+                  <>
+                    <p className="mt-1">
+                      A recorded two-acquisition experiment, independent of the active snapshot: the same
+                      NASA/JPL pipeline and the same decision model run under a focused envelope
+                      (Δv ≤ {experiment.focused_params?.dv} km/s, ≤ {experiment.focused_params?.dur} d) and a
+                      broader one (Δv ≤ {experiment.broader_params?.dv} km/s, ≤ {experiment.broader_params?.dur} d).
+                      Recorded {utcDate(experiment.recorded_at)}.
+                    </p>
+                    <div className="mt-2 overflow-x-auto scroll-thin">
+                      <table className="data-table">
+                        <thead><tr><th>Measure</th><th>Focused</th><th>Broader</th></tr></thead>
+                        <tbody>
+                          <tr><td>Ranked population</td><td className="metric">{fmt(experiment.focused_ranked, 0)}</td><td className="metric">{fmt(experiment.broader_ranked, 0)}</td></tr>
+                          <tr><td>Pareto-efficient</td><td className="metric">{experiment.focused_pareto}</td><td className="metric">{experiment.broader_pareto}</td></tr>
+                          <tr><td>Median minimum Δv (km/s)</td><td className="metric">{fmt(experiment.focused_median_dv, 2)}</td><td className="metric">{fmt(experiment.broader_median_dv, 2)}</td></tr>
+                          <tr><td>Median opportunity duration (d)</td><td className="metric">{fmt(experiment.focused_median_duration, 0)}</td><td className="metric">{fmt(experiment.broader_median_duration, 0)}</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="mt-2">
+                      Frontier overlap: <strong>{experiment.pareto_shared}</strong> shared,{" "}
+                      {experiment.pareto_focused_only} focused-only, {experiment.pareto_broader_only} broader-only.
+                      Top-10 overlap {experiment.top10_overlap}/10 (top-5 {experiment.top5_overlap}/5), rank correlation ρ ={" "}
+                      {fmt(experiment.rank_correlation, 2)} across the shared population.
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      {(experiment.observations || []).map((observation: string) => (
+                        <li key={observation}>{observation}</li>
+                      ))}
+                    </ul>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                      <figure className="min-w-0">
+                        <figcaption className="mb-1 text-[11px] font-medium" style={{ color: "var(--text)" }}>Mission Δv distribution (% of ranked population)</figcaption>
+                        <ResponsiveContainer width="100%" height={220}>
+                          <BarChart data={experiment.charts?.dv || []} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                            <XAxis dataKey="bin" tick={{ fontSize: 9 }} interval={3} />
+                            <YAxis tick={{ fontSize: 9 }} />
+                            <Tooltip contentStyle={{ background: "var(--surface-2)", border: "1px solid var(--border)", fontSize: 11 }} />
+                            <Legend wrapperStyle={{ fontSize: 10 }} />
+                            <Bar dataKey="focused" name="Focused" fill="#0891b2" />
+                            <Bar dataKey="broader" name="Broader" fill="#7c3aed" />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </figure>
+                      <figure className="min-w-0">
+                        <figcaption className="mb-1 text-[11px] font-medium" style={{ color: "var(--text)" }}>Opportunity duration distribution (% of ranked population)</figcaption>
+                        <ResponsiveContainer width="100%" height={220}>
+                          <BarChart data={experiment.charts?.duration || []} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                            <XAxis dataKey="bin" tick={{ fontSize: 9 }} interval={3} />
+                            <YAxis tick={{ fontSize: 9 }} />
+                            <Tooltip contentStyle={{ background: "var(--surface-2)", border: "1px solid var(--border)", fontSize: 11 }} />
+                            <Legend wrapperStyle={{ fontSize: 10 }} />
+                            <Bar dataKey="focused" name="Focused" fill="#0891b2" />
+                            <Bar dataKey="broader" name="Broader" fill="#7c3aed" />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </figure>
+                      <figure className="min-w-0">
+                        <figcaption className="mb-1 text-[11px] font-medium" style={{ color: "var(--text)" }}>Pareto-frontier membership</figcaption>
+                        <ResponsiveContainer width="100%" height={220}>
+                          <BarChart data={experiment.charts?.pareto || []} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                            <XAxis dataKey="name" tick={{ fontSize: 9 }} />
+                            <YAxis tick={{ fontSize: 9 }} />
+                            <Tooltip contentStyle={{ background: "var(--surface-2)", border: "1px solid var(--border)", fontSize: 11 }} />
+                            <Bar dataKey="count" name="Candidates" fill="#0d9488" />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </figure>
+                    </div>
+                    <p className="mt-2 text-[11px]" style={{ color: "var(--faint)" }}>
+                      Full percentile tables, named frontier entrants/leavers and reproducibility IDs are
+                      included in the generated Markdown report.
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-1 italic">Pending — no recorded experiment results are available.</p>
+                )}
               </section>
             </div>
           </Panel>

@@ -12,6 +12,7 @@ from app.api import (
     routes_analysis,
     routes_candidates,
     routes_data,
+    routes_experiments,
     routes_exports,
     routes_pipeline,
     routes_profiles,
@@ -66,6 +67,7 @@ app.add_middleware(
 
 for router in (
     routes_data.router,
+    routes_experiments.router,
     routes_candidates.router,
     routes_analysis.router,
     routes_profiles.router,

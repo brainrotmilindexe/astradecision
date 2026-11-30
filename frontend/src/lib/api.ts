@@ -658,6 +658,8 @@ export interface AnalysisRunSummary {
 export const api = {
   status: () => request<DataStatus>("/data/status"),
   datasets: () => request<{ datasets: DatasetMeta[] }>("/datasets"),
+  experiments: () => request<{ experiments: Record<string, any>[] }>("/experiments"),
+  experiment: (slug: string) => request<Record<string, any>>(`/experiments/${slug}`),
   audit: (snapshot?: string) =>
     request<Record<string, any>>(`/data/audit${snapshot ? `?snapshot_uid=${snapshot}` : ""}`),
   connectivity: () => request<Record<string, any>>("/data/connectivity"),

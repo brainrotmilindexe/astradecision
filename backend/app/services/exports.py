@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import APP_VERSION, EXPORT_DIR, ROOT
 from app.models import AnalysisRun, Asteroid, ExportArtifact, Snapshot
-from app.services import analysis, math_engine as me
+from app.services import analysis, experiments, math_engine as me
 
 
 def _stamp() -> str:
@@ -279,6 +279,16 @@ def research_markdown(db: Session, snapshot: Snapshot, base_weights: dict | None
     lines.append(f"- Normalisation: min-max (inverted for cost criteria)")
     lines.append(f"- Weights (baseline): `{json.dumps(baseline_weights, sort_keys=True)}`")
     lines.append("")
+    # Recorded experiments are appended as their own sections. They come from
+    # separate acquisitions, so they are served from the versioned resource
+    # rather than recomputed against the active snapshot.
+    try:
+        lines.extend(experiments.experiment_one_markdown())
+    except Exception:  # noqa: BLE001 - a missing experiment must not break the report
+        lines.append("## 9. Accessibility constraints experiment (Experiment 1)")
+        lines.append("")
+        lines.append("Pending — the recorded experiment resource is unavailable.")
+        lines.append("")
     return "\n".join(lines).encode("utf-8")
 
 

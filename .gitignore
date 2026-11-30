@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/.pytest_cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Local configuration and secrets
+.env
+
+# Runtime artefacts
+*.log
+data/exports/*
+data/processed/detail/
+!data/exports/.gitkeep
+
+# SQLite sidecar files
+*.db-wal
+*.db-shm
+
+# Local runtime data, generated artefacts and chat screenshots
+data/
+files/

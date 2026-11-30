@@ -1,0 +1,37 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Shell } from "./components/Shell";
+import Overview from "./pages/Overview";
+import Asteroids from "./pages/Asteroids";
+import AsteroidDetail from "./pages/AsteroidDetail";
+import MissionLab from "./pages/MissionLab";
+import TradeOffs from "./pages/TradeOffs";
+import Robustness from "./pages/Robustness";
+import DataAudit from "./pages/DataAudit";
+import Methodology from "./pages/Methodology";
+import Compare from "./pages/Compare";
+import Research from "./pages/Research";
+import Pipeline from "./pages/Pipeline";
+import Tracker from "./pages/Tracker";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<Navigate to="/overview" replace />} />
+        <Route path="/overview" element={<Overview />} />
+        <Route path="/asteroids" element={<Asteroids />} />
+        <Route path="/asteroids/:id" element={<AsteroidDetail />} />
+        <Route path="/tracker" element={<Tracker />} />
+        <Route path="/mission-lab" element={<MissionLab />} />
+        <Route path="/trade-offs" element={<TradeOffs />} />
+        <Route path="/robustness" element={<Robustness />} />
+        <Route path="/data-audit" element={<DataAudit />} />
+        <Route path="/methodology" element={<Methodology />} />
+        <Route path="/compare" element={<Compare />} />
+        <Route path="/research" element={<Research />} />
+        <Route path="/pipeline" element={<Pipeline />} />
+        <Route path="*" element={<Navigate to="/overview" replace />} />
+      </Route>
+    </Routes>
+  );
+}

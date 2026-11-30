@@ -1,0 +1,19 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      ASTRADECISION_DATA_DIR: /data
+      ASTRADECISION_CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - ./data:/data
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    restart: unless-stopped

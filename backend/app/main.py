@@ -1,0 +1,117 @@
+"""FastAPI application entry point."""
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.api import (
+    routes_analysis,
+    routes_candidates,
+    routes_data,
+    routes_exports,
+    routes_pipeline,
+    routes_profiles,
+    routes_tracker,
+)
+from app.core.config import APP_VERSION, AUTO_ACQUIRE, CORS_ORIGINS, STATIC_DIR
+from app.core.logging import configure_logging, get_logger
+from app.database.session import init_db
+from app.services import horizons
+
+configure_logging()
+logger = get_logger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    logger.info("ASTRADECISION API v%s ready", APP_VERSION)
+    if AUTO_ACQUIRE:
+        _seed_if_empty()
+    try:
+        yield
+    finally:
+        # Do not leave Horizons lookups running after an orderly shutdown.
+        horizons.shutdown()
+
+
+app = FastAPI(
+    title="ASTRADECISION API",
+    version=APP_VERSION,
+    description=(
+        "Near-Earth asteroid mission intelligence: reproducible data acquisition from NASA/JPL "
+        "NHATS and SBDB, multi-criteria decision analysis, Pareto optimisation, Monte Carlo weight "
+        "sensitivity and statistical comparison."
+    ),
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+for router in (
+    routes_data.router,
+    routes_candidates.router,
+    routes_analysis.router,
+    routes_profiles.router,
+    routes_pipeline.router,
+    routes_exports.router,
+    routes_tracker.router,
+):
+    app.include_router(router, prefix="/api")
+
+
+def _seed_if_empty() -> None:
+    """Queue a first acquisition when a new instance has no completed snapshot."""
+    from app.api.routes_pipeline import launch
+    from app.database.session import SessionLocal
+    from app.models import Snapshot
+
+    db = SessionLocal()
+    try:
+        has_data = db.query(Snapshot).filter(Snapshot.status == "complete").first() is not None
+    finally:
+        db.close()
+    if has_data:
+        return
+    try:
+        uid = launch("acquire", {})
+        logger.info("empty dataset: queued initial acquisition job %s", uid)
+    except Exception:  # noqa: BLE001 - startup must not fail because of seeding
+        logger.exception("could not queue initial acquisition")
+
+
+if (STATIC_DIR / "index.html").is_file():
+    if (STATIC_DIR / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        """Serve the built SPA, falling back to index.html for client routes."""
+        if full_path.startswith(("api/", "docs", "redoc", "openapi.json")):
+            raise HTTPException(status_code=404, detail="not found")
+        static_root = STATIC_DIR.resolve()
+        if full_path:
+            candidate = (static_root / full_path).resolve()
+            if candidate.is_file() and static_root in candidate.parents:
+                return FileResponse(candidate)
+        return FileResponse(static_root / "index.html")
+else:
+
+    @app.get("/")
+    def root():
+        return {
+            "app": "ASTRADECISION",
+            "version": APP_VERSION,
+            "api": "/api",
+            "docs": "/docs",
+        }

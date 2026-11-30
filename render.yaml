@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: astradecision
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    region: oregon
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ASTRADECISION_DATA_DIR
+        value: /data
+      - key: ASTRADECISION_AUTO_ACQUIRE
+        value: "1"
+      - key: ASTRADECISION_HTTP_TIMEOUT
+        value: "90"
+      # Optional: a real NASA API key raises the NeoWs tracker rate limit.
+      - key: NASA_API_KEY
+        sync: false
+    disk:
+      name: astradecision-data
+      mountPath: /data
+      sizeGB: 1

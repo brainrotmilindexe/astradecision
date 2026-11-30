@@ -24,7 +24,19 @@ EXPORT_DIR = DATA_DIR / "exports"
 for _d in (DATA_DIR, RAW_DIR, SNAPSHOT_DIR, PROCESSED_DIR, ANALYSIS_DIR, EXPORT_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'astradecision.db'}")
+def _normalise_database_url(url: str) -> str:
+    """Accept the URL forms providers hand out and use the psycopg driver."""
+    url = url.strip()
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
+DATABASE_URL = _normalise_database_url(
+    os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'astradecision.db'}")
+)
 
 # Built frontend served by the API in the container image. Empty/absent means
 # the app runs API-only (local development uses the Vite dev server instead).

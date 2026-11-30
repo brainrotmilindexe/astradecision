@@ -26,13 +26,15 @@ def _write(name: str, content: bytes) -> Path:
 
 
 def register_export(db: Session, *, kind: str, fmt: str, filename: str, path: Path,
-                    media_type: str, run_uid: str | None, meta: dict) -> ExportArtifact:
+                    content: bytes, media_type: str, run_uid: str | None,
+                    meta: dict) -> ExportArtifact:
     artifact = ExportArtifact(
         kind=kind,
         format=fmt,
         filename=filename,
-        path=str(path.relative_to(ROOT)),
-        size_bytes=path.stat().st_size,
+        path=str(path.resolve()),
+        size_bytes=len(content),
+        content=content,
         run_uid=run_uid,
         meta={**meta, "media_type": media_type},
     )
@@ -369,7 +371,7 @@ def build_export(db: Session, kind: str, fmt: str, payload_request: dict) -> Exp
         else:
             raise ValueError("rankings export supports csv or json")
         path = _write(name, content)
-        return register_export(db, kind=kind, fmt=fmt, filename=name, path=path,
+        return register_export(db, kind=kind, fmt=fmt, filename=name, path=path, content=content,
                                media_type=media, run_uid=ranking.get("analysis_uid"),
                                meta={"snapshot_uid": snapshot.uid, "records": len(ranking["candidates"])})
     if kind == "dataset":
@@ -387,7 +389,7 @@ def build_export(db: Session, kind: str, fmt: str, payload_request: dict) -> Exp
         else:
             raise ValueError("dataset export supports csv or json")
         path = _write(name, content)
-        return register_export(db, kind=kind, fmt=fmt, filename=name, path=path,
+        return register_export(db, kind=kind, fmt=fmt, filename=name, path=path, content=content,
                                media_type=media, run_uid=None,
                                meta={"snapshot_uid": snapshot.uid, "records": snapshot.nhats_count})
     if kind == "audit":
@@ -395,14 +397,14 @@ def build_export(db: Session, kind: str, fmt: str, payload_request: dict) -> Exp
         content = json.dumps(audit, indent=2, default=str).encode("utf-8")
         name = f"astradecision_data_audit_{stamp}.json"
         path = _write(name, content)
-        return register_export(db, kind=kind, fmt="json", filename=name, path=path,
+        return register_export(db, kind=kind, fmt="json", filename=name, path=path, content=content,
                                media_type="application/json", run_uid=None,
                                meta={"snapshot_uid": snapshot.uid})
     if kind == "research":
         content = research_markdown(db, snapshot)
         name = f"astradecision_research_report_{stamp}.md"
         path = _write(name, content)
-        return register_export(db, kind=kind, fmt="md", filename=name, path=path,
+        return register_export(db, kind=kind, fmt="md", filename=name, path=path, content=content,
                                media_type="text/markdown", run_uid=None,
                                meta={"snapshot_uid": snapshot.uid})
     if kind == "monte_carlo":
@@ -421,14 +423,14 @@ def build_export(db: Session, kind: str, fmt: str, payload_request: dict) -> Exp
             media = "application/json"
             name = f"astradecision_monte_carlo_{stamp}.json"
         path = _write(name, content)
-        return register_export(db, kind=kind, fmt=fmt, filename=name, path=path,
+        return register_export(db, kind=kind, fmt=fmt, filename=name, path=path, content=content,
                                media_type=media, run_uid=run_uid,
                                meta={"snapshot_uid": snapshot.uid, "simulations": run.config.get("simulations")})
     if kind == "reproducibility":
         content = reproducibility_bundle(db, snapshot, run_uid)
         name = f"astradecision_reproducibility_{stamp}.zip"
         path = _write(name, content)
-        return register_export(db, kind=kind, fmt="zip", filename=name, path=path,
+        return register_export(db, kind=kind, fmt="zip", filename=name, path=path, content=content,
                                media_type="application/zip", run_uid=run_uid,
                                meta={"snapshot_uid": snapshot.uid})
     raise ValueError(f"unsupported export kind: {kind}")

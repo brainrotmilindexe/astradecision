@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 
 from app.api.errors import to_http
@@ -60,11 +60,23 @@ def download_export(uid: str, db: Session = Depends(get_db)):
     artifact = db.query(ExportArtifact).filter(ExportArtifact.uid == uid).first()
     if artifact is None:
         raise HTTPException(status_code=404, detail="export not found")
-    path = (ROOT / artifact.path).resolve()
+    media_type = (artifact.meta or {}).get("media_type", "application/octet-stream")
+    # Exports are stored in the database, so the download survives an instance
+    # restart even though the export directory itself does not.
+    if artifact.content is not None:
+        return Response(
+            content=artifact.content,
+            media_type=media_type,
+            headers={"Content-Disposition": f'attachment; filename="{artifact.filename}"'},
+        )
+    # Older rows created before files were stored in the row fall back to disk.
+    # Those rows hold a root-relative path; newer ones store an absolute path,
+    # which also covers data directories mounted outside the project.
+    recorded = Path(artifact.path)
+    path = recorded.resolve() if recorded.is_absolute() else (ROOT / recorded).resolve()
     export_root = EXPORT_DIR.resolve()
     if export_root not in path.parents and path != export_root:
         raise HTTPException(status_code=403, detail="export path is outside the export directory")
     if not path.exists():
         raise HTTPException(status_code=404, detail="export file is missing from storage")
-    media_type = (artifact.meta or {}).get("media_type", "application/octet-stream")
     return FileResponse(path, filename=artifact.filename, media_type=media_type)

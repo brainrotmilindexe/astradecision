@@ -1,3 +1,4 @@
+"""Database engine, session factory and initialisation."""
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -40,6 +41,26 @@ def init_db() -> None:
     from app import models  # noqa: F401  (registers metadata)
 
     Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns() -> None:
+    """Apply nullable columns added after a database was first created.
+
+    ``create_all`` never alters an existing table and the project ships no
+    migration tool, so each post-hoc column is added idempotently here. Only
+    nullable additions belong in this list.
+    """
+    with engine.begin() as conn:
+        if IS_SQLITE:
+            rows = conn.exec_driver_sql("PRAGMA table_info(export_artifacts)").fetchall()
+            columns = {row[1] for row in rows}
+            if columns and "content" not in columns:
+                conn.exec_driver_sql("ALTER TABLE export_artifacts ADD COLUMN content BLOB")
+        else:
+            conn.exec_driver_sql(
+                "ALTER TABLE export_artifacts ADD COLUMN IF NOT EXISTS content BYTEA"
+            )
 
 
 def get_db() -> Iterator[Session]:

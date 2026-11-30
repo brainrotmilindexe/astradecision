@@ -1,0 +1,27 @@
+name: apply-theme-system
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, 'apply theme system')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/theme.patch "https://astradecision-theme-transfer-g6ew7r-preview.freebuff.site/theme.patch"
+          echo "9294cf04c7179589163846280c41b93eab87e0b67c95905828a06154a5d6b03d  /tmp/theme.patch" | sha256sum -c -
+          git apply --verbose /tmp/theme.patch
+          git config user.name "astradecision-bot"
+          git config user.email "bot@users.noreply.github.com"
+          rm -rf .theme-import .github/workflows/apply-theme-system.yml
+          git add -A
+          git commit -m "Add the three-theme automatic rotation system"
+          git push

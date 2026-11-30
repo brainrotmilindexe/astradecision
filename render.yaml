@@ -18,6 +18,11 @@ services:
       # Optional: a real NASA API key raises the NeoWs tracker rate limit.
       - key: NASA_API_KEY
         sync: false
+      # Hosted PostgreSQL (for example Neon) keeps profiles, snapshots and run
+      # history across restarts. Without it the app falls back to a SQLite file
+      # on the instance, which is discarded when the instance is replaced.
+      - key: DATABASE_URL
+        sync: false
     disk:
       name: astradecision-data
       mountPath: /data

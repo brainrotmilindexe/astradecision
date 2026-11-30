@@ -70,6 +70,19 @@ API; it performs presentation formatting but no scoring, normalisation, dominanc
 - **PipelineJob** — status, stage, progress, logs, configuration, result, error, timestamps.
 - **ExportArtifact** — kind, format, filename, path, size, originating run.
 
+## Persistence
+
+`DATABASE_URL` selects the database. Anything starting with `postgres://` or `postgresql://` is
+rewritten to the psycopg driver, so a provider's copy-paste connection string works unchanged; when
+the variable is absent the app uses a SQLite file under `ASTRADECISION_DATA_DIR`. Tables are created
+on startup from the SQLAlchemy metadata, so an empty database needs no migration step. Hosted
+PostgreSQL connections use `pool_pre_ping` and a 300 s recycle, which survives the idle suspension
+of serverless providers such as Neon.
+
+SQLite is only durable if the data directory is on persistent storage. On hosts with an ephemeral
+filesystem, leaving `DATABASE_URL` unset means profiles, snapshots and run history are lost on every
+restart; point it at a hosted PostgreSQL database instead.
+
 ## Background jobs
 
 Jobs run in worker threads with their own SQL database session. Progress is written to the job row at

@@ -43,6 +43,11 @@
 ## Engineering
 
 - Single-node SQLite by default; not designed for concurrent multi-writer production traffic.
+- On a host with an ephemeral filesystem (for example a free Render instance without a disk), the
+  default SQLite file is discarded on every restart and deploy. Set `DATABASE_URL` to a hosted
+  PostgreSQL database (Neon's free tier is sufficient) to keep profiles, snapshots and run history.
+- Exported report files are written to the data directory, which is ephemeral on such hosts; the
+  export records persist with PostgreSQL but the generated files behind them may not.
 - Background jobs are in-process threads. A process restart interrupts a running job; the job remains
   stored as `running` and can be retried manually.
 - No authentication is included. The application is intended as a public educational research tool;

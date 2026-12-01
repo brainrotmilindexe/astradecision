@@ -12,6 +12,14 @@ asteroid data, no hardcoded ranking, and no client-side scoring.
 
 ---
 
+**Live application:** <https://astradecision.onrender.com> — the deployed platform. The host is a free
+instance, so the first request after a period of inactivity can take a moment to wake.
+
+**Interface gallery:** [docs/screenshots](docs/screenshots/README.md) — the interface in all three visual
+themes, workspace by workspace, captured from the live deployment.
+
+---
+
 ## 1. Research problem
 
 > Which near-Earth asteroid targets offer the strongest trade-offs across propulsion requirements,

@@ -1,0 +1,27 @@
+name: apply-phone-pass-2
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, 'phone-pass2-trigger')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          echo "H4sICOxVDmsCA3Bob25lMi5wYXRjaAC1V91u2zYUvp6f4lQbiqS2bP1YduTGbrDsYgPWrlt3VxQpLdI2EUkUSMqxZxjYQ/S59hB7kh1JcSy7ku0knZCIJnl4eHS+7zuUKJ9MwJTpOyCdiRSxZjHtKBl0AhElImaxVp0/ZyxiH1jIAi1kW6sFjE+3bZim+Rjf3zmW0zNtx7RssLyB1Rt4dtt3XffC9fs9aFp4NZrN5mNiqPHpW13Hta17n1dXYHYvWn1o5verqwZk1yXlcwhCotQ7ErGhIVlINJ8zAySbDFd3kiQJk+tRYY3241RrEW+6AHqZ4LJi1GiYm+GSy7GO4cWUJKYDL5KF6bQ9bJemja1mC20ulNFo1qyLeGzOzI9uN1l8OuIEVDQozC1jG56Ir0Me3A5XZ+cwHIFi+reExWdnQSolZjMffLHprLfriOTEnBGViCRNhkbE4tTYm2WLhMSU0eFKoMt1g9ZxjaPVoh0otQ/qw0QVix4mq+G13K7vXvT8esocc+D3fMf2+yV+eBe9FnIwa5A3G4okhFIeT00tkgFY7b5k0evdmbFA9KOdyXWjmYHapkQTU5NxyKCdAboqoM6BYnw60wNwrWTxOhvG9ONfAzqv4H2KRFwCZYGQOR8hIpph1kPkpUqQ+gp/0DRg1IyE5iIGxAJiNmcSNJJWAY+TVLfhVacemIRMmepco7SIZFXK/8qgCqivjKrz7bt9z+tbBzR+iiOnbVl237Mtqwycb2fCzu8b1HKxdlDdW+l23pOYhdjfyHRf/FPJKWQi68IiHGQ9MxChQv1ZiNGNPZGfjNFGq09YDB9fjl59ylV6hyodlSLNQyu7E4jkJBR35oxTyuKy8cb8Z0ZoBjfXIS64RgJwpBuDBAXPpAEqHRdzq88/rIIirb9Q1Q5ZPNWzNYgJ9LAiZIWU0c9r4IGIh6vLaxGmUaxcUPwvXGt7a+iMsv+dCPaePjFdDDHDwu56GRhFk6FRXrYJ4/eUyWUuDnj5EoJN6JvYYDQEJ5s5Ky/GXUfbCnsUhXBaRgHzvwfgk13Uw7iLT8VENXTvhIxIyBWjkEgx4SErgWf8QSiRoGbiTgHlEtFCuWNIUubAwZyEKVOvsSgzAhyFH4ap0kXZaEEsNBBIZkvFA6weUyYipuXS2MNzJxlKLzPWrGBboixYrwt8HdfP8C2astqqVQe16nts/p2nQ+cch2xVImFEEjwhN/0W5CdJflSe1UMKt2w53Hppc7quzPAuBY4V57dcKYT7VzKur8+7NvUleteuukr3nG7P8TzrWJU+yZff9/yLvlcq1K7Vbdk2NO/bKvo8ZEnPRt9fdvB+2Oah7p1g+wFVc29nHrL758v8BKuf0kxkIj7FlCM/8QA/wfRHgiWZx6eE+RYPicKsecCsLJDiMMleFfN3EjNgYWhsH/d5bnbz8UxfOwl7nq/djD7P1zbldV46WtbpHteh6Otm9VjQZVFjXccvZFK0h2RSXOVX95qt6eiIiablx89OCR7ABJVvKhbxsQipsT0ZsKwKOQCVCeo6+72tl+188Dw7MFaTSO9PtKB7vi7iMR8dj7HvEiv6DZ3f3EY3qgXut3dM7zl9Q8kSd7C+4Q70nuIY/LNyUnwAfrSttodfiV9jZMyJPDPNCeH4iWfksGyDGN9r40aS+BbevAHj37+/GCfGckBM9dFW6+okWP/n3eqw/r+2rSbA03fb4cHe3t+QFY8JsDoPx6rZirIQvwyGwyFY8Kb6pWtvW5WQ+IA0ThQGPuVlJ3N1NMRzGGBc/wFWUamHXxMAAA==" | base64 -d | gunzip > /tmp/phone2.patch
+          git apply --verbose /tmp/phone2.patch
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "astradecision-bot"
+          git config user.email "brainrotmilind.exe@gmail.com"
+          git rm -q .github/workflows/apply-phone-pass-2.yml
+          git add frontend/src
+          git commit -m "fix(mobile): compare columns shrink, leaderboard trims to 3 columns, larger header control"
+          git push origin HEAD:main

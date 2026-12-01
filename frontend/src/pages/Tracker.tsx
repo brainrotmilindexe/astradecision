@@ -659,7 +659,7 @@ export default function Tracker() {
               <Panel>
                 <PanelHeader
                   title="Miss distance vs relative velocity"
-                  subtitle={`Filtered encounters (${chartData.length}). Horizontal axis is logarithmic, the same scale toggle is available in the 3D view.`}
+                  subtitle={`Filtered encounters (${chartData.length}). Horizontal axis: miss distance in AU, logarithmic (the same scale toggle is available in the 3D view). Vertical axis: relative velocity in km/s. Marker size follows estimated diameter.`}
                   icon={<Crosshair size={15} />}
                 />
                 <div className="h-[300px] p-3">
@@ -673,9 +673,19 @@ export default function Tracker() {
                           scale="log"
                           domain={[Math.max(minAu * 0.8, 0.00001), maxAu * 1.2]}
                           tickFormatter={(value) => Number(value).toFixed(3)}
+                          tick={{ fill: "var(--faint)", fontSize: 9 }}
+                          stroke="var(--grid)"
                           name="Miss distance (AU)"
                         />
-                        <YAxis type="number" dataKey="velocity_km_s" width={44} tickFormatter={(value) => String(Math.round(Number(value)))} name="Velocity (km/s)" />
+                        <YAxis
+                          type="number"
+                          dataKey="velocity_km_s"
+                          width={44}
+                          tickFormatter={(value) => String(Math.round(Number(value)))}
+                          tick={{ fill: "var(--faint)", fontSize: 9 }}
+                          stroke="var(--grid)"
+                          name="Velocity (km/s)"
+                        />
                         <ZAxis type="number" dataKey="diameter_mean_km" range={[25, 180]} />
                         <Tooltip
                           cursor={{ strokeDasharray: "3 3" }}

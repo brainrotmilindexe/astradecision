@@ -514,7 +514,9 @@ export function CandidateRadar({
       <RadarChart data={data} outerRadius="76%">
         <PolarGrid stroke="var(--grid)" />
         <PolarAngleAxis dataKey="criterion" tick={{ fill: "var(--muted)", fontSize: 10.5 }} />
-        <PolarRadiusAxis domain={[0, 1]} tick={{ fill: "var(--faint)", fontSize: 8 }} stroke="var(--grid)" />
+        {/* The radius ticks sat diagonally across the profiles and read as clutter;
+            the exact normalised values are in the breakdown and the table. */}
+        <PolarRadiusAxis domain={[0, 1]} tick={false} axisLine={false} stroke="var(--grid)" />
         {candidates.map((candidate, index) => (
           <Radar
             key={candidate.id}

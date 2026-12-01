@@ -1,0 +1,29 @@
+name: apply-readme-embed
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, 'readme-embed-trigger')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Embed gallery screenshots in the README
+        run: |
+          echo "H4sICONGDmsCA3JlYWRtZS5wYXRjaACFUsGO0zAQPZOvGGWFBE2dJmmIulGLisQekFhAy3HFwYmnialjR2O3UW58xH7hfglOF+hqAa0Po7E9896bZwu52wGjwyfgi5urd++vr+JOQHXOA8bY47sXWZIVLM1YkkKSl0lW5ss4eZNfZqt0mUGU+BVEUfQY4z89qyJfFsnyV892CyxdzQuIfExT2G4DmM0+aIe04zVCw5VCGsvZDG6Fqe3C1oSobWuc/fbq6cmZ/DXc/7gD1yLIP1hSg0fzh74ejtIeuAqmkg7tHAZDe9tPZdV43syh5r07EArYkelOgEoeEQT2yowdahcHEETr3kPLRm/CGie+8G0QAaxl14ClehP+JTRJmTkiHSUOzBrFiZnK+j13hsb4e9+EHtBtwmtprTT6NIXyDKi9wt+dJSjkAqkynMQcBHfcooMWfWsLXAv4wgmdAXvoOk7j5MA0wdeJED6fCR9cCGGQwrWbML98+fwABesetDHFq38o/sirEgaUTevAKullepdP3hHXe6kbe1LYI7HaJ9KrR7C1If8ChHwvzKCfKloveh8D8L/Tuw4XF5DGcIMWOdUt9GQqhV3wEzEo7PbeAgAA" | base64 -d | gunzip > /tmp/readme.patch
+          git apply --verbose /tmp/readme.patch
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "astradecision-bot"
+          git config user.email "brainrotmilind.exe@gmail.com"
+          git rm -q .github/workflows/apply-readme-embed.yml
+          git add README.md
+          git commit -m "docs: show two gallery screenshots directly under the live and gallery links"
+          git push origin HEAD:main

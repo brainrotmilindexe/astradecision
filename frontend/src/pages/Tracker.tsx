@@ -677,7 +677,10 @@ export default function Tracker() {
                           dataKey="miss_distance_au"
                           scale="log"
                           domain={[Math.max(minAu * 0.8, 0.00001), maxAu * 1.2]}
-                          tickFormatter={(value) => Number(value).toFixed(3)}
+                          tickFormatter={(value) => {
+                            const distance = Number(value);
+                            return distance >= 1 ? distance.toFixed(1) : distance >= 0.1 ? distance.toFixed(2) : distance.toFixed(3);
+                          }}
                           tick={{ fill: "var(--faint)", fontSize: 9 }}
                           stroke="var(--grid)"
                           name="Miss distance (AU)"
@@ -777,7 +780,7 @@ export default function Tracker() {
               actions={<span className="chip">{feed.data.source.api_key_mode}</span>}
             />
             <div className="max-h-[520px] overflow-auto scroll-thin">
-              <table className="data-table">
+              <table className="data-table min-w-[680px]">
                 <thead className="sticky top-0" style={{ background: "var(--surface)" }}>
                   <tr>
                     <th>Closest approach (UTC)</th>

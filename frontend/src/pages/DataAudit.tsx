@@ -365,7 +365,7 @@ export default function DataAudit() {
             <Panel className="overflow-hidden">
               <PanelHeader title="Excluded records" subtitle="Retained in the audit trail, excluded from ranking" />
               <div className="max-h-[320px] overflow-auto scroll-thin">
-                <table className="data-table">
+                <table className="data-table min-w-[520px]">
                   <thead className="sticky top-0" style={{ background: "var(--surface)" }}>
                     <tr><th>Designation</th><th>Reason</th><th>Missing fields</th></tr>
                   </thead>
@@ -388,7 +388,7 @@ export default function DataAudit() {
             <Panel>
               <PanelHeader title="Dataset versions" subtitle="Every acquisition is immutable and listed here" />
               <div className="max-h-[320px] overflow-auto scroll-thin">
-                <table className="data-table">
+                <table className="data-table min-w-[440px]">
                   <thead><tr><th>Snapshot</th><th>Retrieved</th><th>Records</th><th>Status</th></tr></thead>
                   <tbody>
                     {(datasetsQuery.data?.datasets || []).map((dataset) => (

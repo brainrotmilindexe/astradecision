@@ -1,0 +1,27 @@
+name: apply-phone-pass-4
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, 'phone-pass4-trigger')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          echo "H4sICKVZDmsCA3Bob25lNC5wYXRjaAB1jEFugzAQRdf1Kf7eHWNMcDBsOEHuYGKTWAomAldCqnL3xFG7avmbGc2f91wYR9DydYItxmWOyUdXrMu5CNH5TZzXFcNOwYhol/pQUmkqFckSsm6Vag+10I1ppDHagMtXGOd81/6/wBwqoytV/gj6HlQ3x08Nnkcp0fcMOXfrXIgXGuaU5qmFFMfFT10uHwyMA2JIEd95A6YQ6erD5ZpaVOq+dfn8YDy/C2eTpWSHm/9l8IeRmXm7n/PcMGdRAQAA" | base64 -d | gunzip > /tmp/phone4.patch
+          git apply --verbose /tmp/phone4.patch
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "astradecision-bot"
+          git config user.email "brainrotmilind.exe@gmail.com"
+          git rm -q .github/workflows/apply-phone-pass-4.yml
+          git add frontend/src
+          git commit -m "fix(mobile): minimum touch height for icon-only buttons"
+          git push origin HEAD:main

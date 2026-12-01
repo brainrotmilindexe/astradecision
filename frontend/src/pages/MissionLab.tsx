@@ -377,14 +377,16 @@ export default function MissionLab() {
 
             <Panel>
               <PanelHeader title="Top scores under this profile" subtitle="Composite score, backend-calculated" />
-              <div style={{ height: 260 }} className="px-2 py-2">
+              {/* Horizontal bars keep the designation labels level and legible;
+                  rotated labels collided with each other at this bar count. */}
+              <div style={{ height: 300 }} className="px-2 py-2">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 6, right: 8, bottom: 30, left: 0 }}>
-                    <CartesianGrid stroke="var(--grid)" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fill: "var(--faint)", fontSize: 9 }} stroke="var(--grid)" angle={-24} textAnchor="end" height={46} interval={0} />
-                    <YAxis domain={[0, 1]} tick={{ fill: "var(--faint)", fontSize: 9 }} stroke="var(--grid)" />
+                  <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 18, bottom: 4, left: 0 }} barCategoryGap="26%">
+                    <CartesianGrid stroke="var(--grid)" strokeDasharray="3 3" horizontal={false} />
+                    <XAxis type="number" domain={[0, 1]} tick={{ fill: "var(--faint)", fontSize: 9 }} stroke="var(--grid)" tickFormatter={(value) => Number(value).toFixed(2)} />
+                    <YAxis type="category" dataKey="name" width={76} interval={0} tick={{ fill: "var(--muted)", fontSize: 9.5 }} stroke="var(--grid)" />
                     <Tooltip formatter={(value: any) => [fmt(Number(value), 4), "Score"]} contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, fontSize: 11 }} />
-                    <Bar dataKey="score" radius={[3, 3, 0, 0]}>
+                    <Bar dataKey="score" radius={[0, 3, 3, 0]}>
                       {chartData.map((entry) => <Cell key={entry.name} fill={entry.fill} />)}
                     </Bar>
                   </BarChart>

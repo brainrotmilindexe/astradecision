@@ -495,7 +495,9 @@ export function CandidateRadar({
   criteria: string[];
   colors: Record<string, string>;
 }) {
-  const palette = ["var(--accent)", "var(--accent-2)", "var(--warning)", "var(--success)", "var(--error)", "var(--accent-3)"];
+  // Accent and accent-2 can be near-identical warm tones in the solar and
+  // martian palettes, so series alternate warm/cool to stay distinguishable.
+  const palette = ["var(--accent)", "var(--info)", "var(--success)", "var(--accent-3)", "var(--error)", "var(--accent-2)"];
   const data = criteria.map((criterion) => {
     const row: Record<string, string | number> = { criterion };
     candidates.forEach((candidate) => {
@@ -505,9 +507,9 @@ export function CandidateRadar({
   });
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <RadarChart data={data} outerRadius="72%">
+      <RadarChart data={data} outerRadius="76%">
         <PolarGrid stroke="var(--grid)" />
-        <PolarAngleAxis dataKey="criterion" tick={{ fill: "var(--faint)", fontSize: 10 }} />
+        <PolarAngleAxis dataKey="criterion" tick={{ fill: "var(--muted)", fontSize: 10.5 }} />
         <PolarRadiusAxis domain={[0, 1]} tick={{ fill: "var(--faint)", fontSize: 8 }} stroke="var(--grid)" />
         {candidates.map((candidate, index) => (
           <Radar
@@ -516,8 +518,8 @@ export function CandidateRadar({
             dataKey={candidate.des}
             stroke={palette[index % palette.length]}
             fill={palette[index % palette.length]}
-            fillOpacity={0.12}
-            strokeWidth={1.6}
+            fillOpacity={0.2}
+            strokeWidth={2.2}
           />
         ))}
         <Tooltip contentStyle={tooltipStyle} formatter={(value: any) => fmt(Number(value), 3)} />

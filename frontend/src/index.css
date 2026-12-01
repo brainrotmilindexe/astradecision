@@ -22,7 +22,8 @@
   --border: #414a53;
   --text: #f5f1e8;
   --muted: #c8c2b5;
-  --faint: #92969a;
+  /* Labels, table heads and chart ticks: kept ≥ 4.6:1 on --surface-2. */
+  --faint: #a2a6a9;
   --accent: #c66b43;
   --accent-2: #d6aa62;
   --accent-3: #758675;
@@ -44,7 +45,7 @@
   --border: #31545a;
   --text: #e8ede5;
   --muted: #b8c9c0;
-  --faint: #8ea8a2;
+  --faint: #99b1ab;
   --accent: #55a99a;
   --accent-2: #b6c6a8;
   --accent-3: #d7c6a3;
@@ -66,7 +67,7 @@
   --border: #63463b;
   --text: #f1e5d8;
   --muted: #d0bbaa;
-  --faint: #a99284;
+  --faint: #b19c8f;
   --accent: #c46d4e;
   --accent-2: #db956b;
   --accent-3: #d5b98b;

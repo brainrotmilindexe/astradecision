@@ -315,7 +315,7 @@ export function EncounterScene({
         <SceneContent items={items} selectedId={selectedId} onSelect={onSelect} logScale={logScale} />
       </Canvas>
 
-      <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5 text-[9px]">
+      <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5 text-[10px]">
         <span className="inline-flex items-center gap-1 rounded-full border border-veil bg-veil px-2 py-0.5 text-[var(--accent)]">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" /> other NEO
         </span>
@@ -336,7 +336,7 @@ export function EncounterScene({
         </span>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 text-[9px] text-[var(--muted)]">
+      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 text-[10px] text-[var(--muted)]">
         <span className="max-w-[74%] rounded-lg border border-veil bg-veil-strong px-2.5 py-1.5 leading-snug text-[var(--muted)] backdrop-blur-sm">
           <strong className="text-[var(--text)]">Distance:</strong> measured miss distance, mapped to a{" "}
           {logScale ? "logarithmic" : "linear"} radius and <em>not proportional</em> to the scene.{" "}

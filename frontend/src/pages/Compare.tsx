@@ -9,7 +9,8 @@ import { fmt, pct, scoreColor, shortName } from "../lib/format";
 import { CandidateRadar, ContributionBars } from "../components/charts";
 import { Badge, EmptyState, ErrorBox, Note, Panel, PanelHeader, PageHeader, Spinner } from "../components/ui";
 
-const PALETTE = ["var(--accent)", "var(--accent-2)", "var(--warning)", "var(--success)", "var(--error)", "var(--accent-3)"];
+// Warm and cool tones alternate so adjacent candidates never share a hue.
+const PALETTE = ["var(--accent)", "var(--info)", "var(--success)", "var(--accent-3)", "var(--error)", "var(--accent-2)"];
 
 export default function Compare() {
   const { status, config, setPreset, compareIds, toggleCompare, clearCompare } = useApp();
@@ -163,10 +164,10 @@ export default function Compare() {
                   <PanelHeader title="Weighted contributions" subtitle="Per-criterion contribution to the composite score" />
                   <div style={{ height: 300 }} className="px-2 py-2">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={contributionData} margin={{ top: 8, right: 10, bottom: 10, left: 0 }}>
+                      <BarChart data={contributionData} margin={{ top: 8, right: 18, bottom: 4, left: 0 }}>
                         <CartesianGrid stroke="var(--grid)" strokeDasharray="3 3" vertical={false} />
-                        <XAxis dataKey="criterion" tick={{ fill: "var(--faint)", fontSize: 10 }} stroke="var(--grid)" />
-                        <YAxis tick={{ fill: "var(--faint)", fontSize: 9 }} stroke="var(--grid)" />
+                        <XAxis dataKey="criterion" tick={{ fill: "var(--faint)", fontSize: 10 }} stroke="var(--grid)" tickMargin={8} height={30} />
+                        <YAxis tick={{ fill: "var(--faint)", fontSize: 9 }} stroke="var(--grid)" tickFormatter={(value) => Number(value).toFixed(2)} />
                         <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, fontSize: 11 }} formatter={(value: any) => fmt(Number(value), 4)} />
                         <Legend wrapperStyle={{ fontSize: 10 }} />
                         {candidates.map((candidate, index) => (

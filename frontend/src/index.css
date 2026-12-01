@@ -569,6 +569,25 @@ body {
     0 12px 26px -20px rgb(0 0 0 / 0.9);
 }
 
+/* ---------------------------------------------------------------------------
+   Phone widths
+   ---------------------------------------------------------------------------
+   At 390 px the controls are the only way to act on a dense screen, so filters
+   and segmented switches get a comfortable touch height, and table rows get a
+   little more breathing room for the thumb to aim at.
+--------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .chip {
+    min-height: 32px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+}
+
 /* Purely decorative material respects reduced-motion and never traps input. */
 @media (prefers-reduced-motion: reduce) {
   .panel,

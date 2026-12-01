@@ -61,7 +61,7 @@ export function PageHeader({
           <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />
           {eyebrow}
         </div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight md:text-[34px]">{title}</h1>
+        <h1 className="font-display text-[27px] font-semibold leading-tight tracking-tight sm:text-3xl md:text-[34px]">{title}</h1>
         {description && (
           <p className="mt-2 max-w-3xl text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
             {description}
@@ -238,7 +238,10 @@ export function Segmented<T extends string>({
           <button
             key={option.value}
             onClick={() => onChange(option.value)}
-            className={clsx("rounded-[10px] font-medium transition", size === "sm" ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs")}
+            className={clsx(
+              "rounded-[10px] font-medium transition",
+              size === "sm" ? "min-h-[32px] px-2.5 py-1 text-[11px] sm:min-h-0" : "min-h-[34px] px-3 py-1.5 text-xs sm:min-h-0",
+            )}
             style={{
               background: active ? "var(--surface)" : "transparent",
               color: active ? "var(--text)" : "var(--muted)",

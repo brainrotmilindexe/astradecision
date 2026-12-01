@@ -114,7 +114,7 @@ export default function DataAudit() {
 
       {audit && (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-6 [&>*]:min-w-0">
             <Stat label="NHATS records" value={fmt(counts.nhats_records, 0)} accent="var(--accent)" />
             <Stat label="SBDB records" value={fmt(counts.sbdb_records, 0)} accent="var(--accent-2)" />
             <Stat label="Matched" value={pct(counts.match_rate, 2)} note={`${counts.matched} records`} accent="var(--success)" />
@@ -180,7 +180,7 @@ export default function DataAudit() {
                   {' '}On the {fmt(delta.criterion_changes.value_stable_count, 0)} value-stable objects the rank correlation is {delta.rankings.common_population.value_stable.spearman === null ? "n/a" : delta.rankings.common_population.value_stable.spearman.toFixed(3)}.
                 </Note>
 
-                <div className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
+                <div className="grid gap-4 xl:grid-cols-[1.1fr_1fr] [&>*]:min-w-0">
                   <div>
                     <div className="label mb-2">Largest rank moves on the shared population</div>
                     <div className="max-h-[300px] overflow-auto scroll-thin">
@@ -220,37 +220,37 @@ export default function DataAudit() {
             )}
           </Panel>
 
-          <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
+          <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr] [&>*]:min-w-0">
             <Panel>
               <PanelHeader title="Source records & raw payloads" icon={<Database size={15} />} subtitle="Original bytes are preserved verbatim with request metadata" />
               <div className="space-y-3 p-4 text-[11px]">
-                <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-2" style={{ borderColor: "var(--border)" }}>
                   <span style={{ color: "var(--muted)" }}>NHATS endpoint</span>
-                  <span className="metric text-[10px]">{audit.dataset.nhats_endpoint}</span>
+                  <span className="metric break-all text-right text-[10px]">{audit.dataset.nhats_endpoint}</span>
                 </div>
-                <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-2" style={{ borderColor: "var(--border)" }}>
                   <span style={{ color: "var(--muted)" }}>Query parameters</span>
-                  <span className="metric text-[10px]">{JSON.stringify(audit.dataset.nhats_params)}</span>
+                  <span className="metric break-all text-right text-[10px]">{JSON.stringify(audit.dataset.nhats_params)}</span>
                 </div>
-                <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-2" style={{ borderColor: "var(--border)" }}>
                   <span style={{ color: "var(--muted)" }}>NHATS version</span>
                   <span className="metric">{audit.dataset.nhats_version}</span>
                 </div>
-                <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-2" style={{ borderColor: "var(--border)" }}>
                   <span style={{ color: "var(--muted)" }}>SBDB endpoint / version</span>
-                  <span className="metric text-[10px]">{audit.dataset.sbdb_endpoint} · v{audit.dataset.sbdb_version}</span>
+                  <span className="metric break-all text-right text-[10px]">{audit.dataset.sbdb_endpoint} · v{audit.dataset.sbdb_version}</span>
                 </div>
-                <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-2" style={{ borderColor: "var(--border)" }}>
                   <span style={{ color: "var(--muted)" }}>Retrieved</span>
                   <span className="metric">{utcDate(audit.dataset.created_at)}</span>
                 </div>
-                <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-2" style={{ borderColor: "var(--border)" }}>
                   <span style={{ color: "var(--muted)" }}>Snapshot checksum</span>
-                  <span className="metric text-[9.5px]">{audit.dataset.checksum}</span>
+                  <span className="metric break-all text-right text-[10px]">{audit.dataset.checksum}</span>
                 </div>
-                <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-2" style={{ borderColor: "var(--border)" }}>
                   <span style={{ color: "var(--muted)" }}>Analysis input digest</span>
-                  <span className="metric text-[9.5px]">{audit.input_digest}</span>
+                  <span className="metric break-all text-right text-[10px]">{audit.input_digest}</span>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <a className="btn !py-1.5 !text-[11px]" href={api.rawUrl("nhats")}><FileJson size={13} /> Raw NHATS JSON</a>
@@ -286,7 +286,7 @@ export default function DataAudit() {
             </Panel>
           </div>
 
-          <div className="mt-4 grid gap-4 xl:grid-cols-2">
+          <div className="mt-4 grid gap-4 xl:grid-cols-2 [&>*]:min-w-0">
             <Panel>
               <PanelHeader title="Diameter provenance" subtitle="Published values are always preferred over derived estimates" />
               <div className="p-4">
@@ -320,7 +320,7 @@ export default function DataAudit() {
             </Panel>
           </div>
 
-          <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
+          <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr] [&>*]:min-w-0">
             <Panel>
               <PanelHeader title="Transformation history" subtitle="Recorded pipeline stages for this snapshot" icon={<ShieldCheck size={15} />} />
               <div className="max-h-[420px] overflow-auto scroll-thin p-4">
@@ -361,7 +361,7 @@ export default function DataAudit() {
             </Panel>
           </div>
 
-          <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
+          <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_1fr] [&>*]:min-w-0">
             <Panel className="overflow-hidden">
               <PanelHeader title="Excluded records" subtitle="Retained in the audit trail, excluded from ranking" />
               <div className="max-h-[320px] overflow-auto scroll-thin">

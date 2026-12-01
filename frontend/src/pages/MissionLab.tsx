@@ -108,7 +108,7 @@ export default function MissionLab() {
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
+      <div className="grid gap-4 xl:grid-cols-[380px_1fr] [&>*]:min-w-0">
         <div className="space-y-4">
           <Panel>
             <PanelHeader
@@ -357,7 +357,7 @@ export default function MissionLab() {
             )}
           </Panel>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             <Panel>
               <PanelHeader title="Selected candidate breakdown" subtitle={selected ? `${selected.des} · rank ${selected.rank}` : "Select a row"} />
               <div className="p-4">

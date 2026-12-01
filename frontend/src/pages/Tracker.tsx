@@ -438,8 +438,13 @@ export default function Tracker() {
                 />
               </div>
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-[11.5px]" style={{ color: "var(--muted)" }}>
-              <input type="checkbox" checked={phaOnly} onChange={(event) => setPhaOnly(event.target.checked)} />
+            <label className="flex min-h-[44px] cursor-pointer items-center gap-3 py-1 text-[12px]" style={{ color: "var(--muted)" }}>
+              <input
+                type="checkbox"
+                className="h-[18px] w-[18px] shrink-0 accent-[var(--accent)]"
+                checked={phaOnly}
+                onChange={(event) => setPhaOnly(event.target.checked)}
+              />
               Potentially Hazardous Asteroids only
             </label>
             <div className="flex flex-wrap gap-2 text-[11px]">
@@ -618,14 +623,14 @@ export default function Tracker() {
 
       {feed.data && (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
             <Stat label="Encounters in window" value={fmt(feed.data.counts.approaches, 0)} note={`${feed.data.counts.unique_objects} unique objects · ${feed.data.window.days} days`} accent="var(--accent)" />
             <Stat label="Potentially hazardous" value={fmt(feed.data.counts.pha_objects, 0)} note="Orbit classification, not impact risk" accent="var(--error)" />
             <Stat label="Closest approach" value={feed.data.extremes.closest ? `${feed.data.extremes.closest.miss_distance_au.toFixed(4)} AU` : "—"} note={feed.data.extremes.closest ? `${feed.data.extremes.closest.des} · ${lunarLabel(feed.data.extremes.closest.miss_distance_lunar)}` : "No approaches"} accent="var(--accent-3)" />
             <Stat label="Fastest encounter" value={feed.data.extremes.fastest ? `${fmt(feed.data.extremes.fastest.velocity_km_s, 1)} km/s` : "—"} note={feed.data.extremes.fastest?.des || "No approaches"} accent="var(--warning)" />
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
+          <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr] [&>*]:min-w-0">
             <div className="space-y-4">
               <Panel className="overflow-hidden">
                 <PanelHeader
@@ -741,7 +746,7 @@ export default function Tracker() {
                       </span>
                       <span className="text-right">
                         <span className="metric block text-[10.5px]">{lunarLabel(row.miss_distance_lunar)}</span>
-                        <span className="metric block text-[9px]" style={{ color: "var(--faint)" }}>{fmt(row.velocity_km_s, 1)} km/s</span>
+                        <span className="metric block text-[10px]" style={{ color: "var(--faint)" }}>{fmt(row.velocity_km_s, 1)} km/s</span>
                       </span>
                     </button>
                   ))}
@@ -790,13 +795,13 @@ export default function Tracker() {
                       <td className="metric whitespace-nowrap text-[10.5px]">{formatUtcFromEpoch(row.epoch_ms)}</td>
                       <td>
                         <div className="text-[11.5px] font-medium">{row.des}</div>
-                        <div className="metric text-[9px]" style={{ color: "var(--faint)" }}>NeoWs {row.neo_id}</div>
+                        <div className="metric text-[10px]" style={{ color: "var(--faint)" }}>NeoWs {row.neo_id}</div>
                       </td>
                       <td className="metric text-[10.5px]">{diameterText(row.diameter_min_km, row.diameter_max_km)}</td>
                       <td className="metric text-[10.5px]">{fmt(row.velocity_km_s, 2)} km/s</td>
                       <td>
                         <div className="metric text-[10.5px]">{distanceLabel(row.miss_distance_au)}</div>
-                        <div className="metric text-[9px]" style={{ color: "var(--faint)" }}>{lunarLabel(row.miss_distance_lunar)}</div>
+                        <div className="metric text-[10px]" style={{ color: "var(--faint)" }}>{lunarLabel(row.miss_distance_lunar)}</div>
                       </td>
                       <td>
                         {row.is_pha ? <Badge tone="bad">PHA</Badge> : categoryOf(row) === "close" ? <Badge tone="warn">&lt; 1 LD</Badge> : <span style={{ color: "var(--faint)" }}>—</span>}
@@ -822,7 +827,7 @@ export default function Tracker() {
               subtitle="What is measured, what is calculated, what is illustrative, and what this view does not claim."
               icon={<Info size={15} />}
             />
-            <div className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
               <Disclosure title="Measured · NeoWs + Horizons" tone="var(--success)">
                 <ul className="space-y-1.5">
                   <li>Close-approach date and time (UTC) and epoch from NASA NeoWs.</li>

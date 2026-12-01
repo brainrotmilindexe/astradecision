@@ -18,6 +18,11 @@ instance, so the first request after a period of inactivity can take a moment to
 **Interface gallery:** [docs/screenshots](docs/screenshots/README.md) — the interface in all three visual
 themes, workspace by workspace, captured from the live deployment.
 
+<p align="center">
+  <img src="docs/screenshots/01-overview-solar-observatory.jpg" alt="Mission intelligence overview: leaderboard, dataset health and Pareto summary in the Solar Observatory theme" width="49%">
+  <img src="docs/screenshots/06-mission-lab.jpg" alt="Mission Lab: weight sliders, live rankings and per-candidate score breakdown" width="49%">
+</p>
+
 ---
 
 ## 1. Research problem

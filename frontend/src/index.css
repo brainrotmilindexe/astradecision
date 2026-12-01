@@ -586,6 +586,10 @@ body {
     padding-top: 0.7rem;
     padding-bottom: 0.7rem;
   }
+
+  .data-table .btn {
+    min-height: 30px;
+  }
 }
 
 /* Purely decorative material respects reduced-motion and never traps input. */

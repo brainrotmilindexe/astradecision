@@ -304,11 +304,11 @@ export default function MissionLab() {
                         <th>#</th>
                         <th>Candidate</th>
                         <th>Score</th>
-                        <th>Δv</th>
-                        <th>Duration</th>
-                        <th>Diameter</th>
-                        <th>Baseline</th>
-                        <th>Move</th>
+                        <th className="hidden sm:table-cell">Δv</th>
+                        <th className="hidden sm:table-cell">Duration</th>
+                        <th className="hidden sm:table-cell">Diameter</th>
+                        <th className="hidden sm:table-cell">Baseline</th>
+                        <th className="hidden sm:table-cell">Move</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -329,11 +329,11 @@ export default function MissionLab() {
                               )}
                             </td>
                             <td className="metric font-semibold" style={{ color: scoreColor(candidate.score) }}>{fmt(candidate.score, 4)}</td>
-                            <td className="metric">{fmt(candidate.min_dv_km_s, 3)}</td>
-                            <td className="metric">{fmt(candidate.min_dv_duration_days, 0)}</td>
-                            <td className="metric">{fmt(candidate.diameter_km, 4)}</td>
-                            <td className="metric text-[10.5px]" style={{ color: "var(--faint)" }}>{candidate.baseline_rank ?? "—"}</td>
-                            <td>
+                            <td className="metric hidden sm:table-cell">{fmt(candidate.min_dv_km_s, 3)}</td>
+                            <td className="metric hidden sm:table-cell">{fmt(candidate.min_dv_duration_days, 0)}</td>
+                            <td className="metric hidden sm:table-cell">{fmt(candidate.diameter_km, 4)}</td>
+                            <td className="metric hidden text-[10.5px] sm:table-cell" style={{ color: "var(--faint)" }}>{candidate.baseline_rank ?? "—"}</td>
+                            <td className="hidden sm:table-cell">
                               {delta === 0 ? (
                                 <span className="metric text-[10px]" style={{ color: "var(--faint)" }}>—</span>
                               ) : (

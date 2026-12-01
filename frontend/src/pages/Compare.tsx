@@ -91,7 +91,7 @@ export default function Compare() {
         </div>
       </Panel>
 
-      <div className="grid gap-4 xl:grid-cols-[300px_1fr]">
+      <div className="grid gap-4 xl:grid-cols-[300px_1fr] [&>*]:min-w-0">
         <Panel className="overflow-hidden">
           <PanelHeader title="Candidate picker" subtitle={`${compareIds.length} of 6 selected`} icon={<Columns3 size={15} />} />
           <div className="p-3">
@@ -145,7 +145,7 @@ export default function Compare() {
 
           {compareQuery.data && candidates.length >= 2 && (
             <>
-              <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+              <div className="grid gap-4 lg:grid-cols-[1fr_1fr] [&>*]:min-w-0">
                 <Panel>
                   <PanelHeader title="Normalised profile" subtitle="Radar shows direction-corrected values; area is illustrative, not a physical geometry" />
                   <div style={{ height: 300 }}>
@@ -239,7 +239,7 @@ export default function Compare() {
                 </div>
               </Panel>
 
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
                 {candidates.map((candidate, index) => (
                   <Panel key={candidate.id}>
                     <PanelHeader

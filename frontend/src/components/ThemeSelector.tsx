@@ -48,7 +48,7 @@ export function ThemeSelector({
     <div className="relative" ref={wrapper}>
       <button
         type="button"
-        className="btn !gap-2 !px-2.5 !py-1.5 text-xs"
+        className="btn min-h-[34px] !gap-2 !px-2.5 !py-1.5 text-xs sm:min-h-0"
         onClick={() => setOpen((current) => !current)}
         aria-haspopup="menu"
         aria-expanded={open}

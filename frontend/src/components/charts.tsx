@@ -172,13 +172,13 @@ export function LandscapeScatter({
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ScatterChart margin={{ top: 8, right: 18, bottom: 18, left: 4 }}>
+      <ScatterChart margin={{ top: 8, right: 26, bottom: 18, left: 4 }}>
         <CartesianGrid stroke="var(--grid)" strokeDasharray="3 3" />
         <XAxis
           type="number"
           dataKey="dv"
           name="Delta-v"
-          unit=" km/s"
+          tickFormatter={(value) => Number(value).toFixed(1)}
           tick={{ fill: "var(--faint)", fontSize: 10 }}
           stroke="var(--grid)"
           domain={["dataMin - 0.2", "dataMax + 0.2"]}

@@ -587,6 +587,10 @@ body {
     padding-bottom: 0.7rem;
   }
 
+  .btn {
+    min-height: 32px;
+  }
+
   .data-table .btn {
     min-height: 30px;
   }

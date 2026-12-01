@@ -159,10 +159,11 @@ export default function DataAudit() {
 
             {compareSnapshots.isError && <div className="p-4"><ErrorBox error={compareSnapshots.error as Error} /></div>}
             {!delta && !compareSnapshots.isPending && (
-              <div className="p-4 text-[11.5px]" style={{ color: "var(--muted)" }}>
-                Choose two snapshots and run the comparison. Rank correlations are reported on the shared population,
-                and again on shared objects whose criterion values did not change.
-              </div>
+              <EmptyState
+                icon={<GitCompareArrows size={20} />}
+                title="No comparison yet"
+                description="Choose a baseline and a broader snapshot, then run the comparison. Rank correlations are reported on the shared population, and again on shared objects whose criterion values did not change."
+              />
             )}
 
             {delta && (

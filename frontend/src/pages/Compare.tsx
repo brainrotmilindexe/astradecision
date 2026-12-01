@@ -129,6 +129,7 @@ export default function Compare() {
           {compareIds.length < 2 && (
             <Panel>
               <EmptyState
+                icon={<Columns3 size={20} />}
                 title="Select at least two candidates"
                 description="Use the picker on the left, or add candidates from the asteroid explorer."
                 action={<Link to="/asteroids" className="btn btn-primary">Open explorer</Link>}

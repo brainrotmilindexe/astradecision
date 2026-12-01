@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react";
+import { type CSSProperties, type ReactNode, useEffect } from "react";
 import { AlertTriangle, CheckCircle2, Info, Loader2, X } from "lucide-react";
 import clsx from "clsx";
 
@@ -87,7 +87,10 @@ export function Stat({
   mono?: boolean;
 }) {
   return (
-    <div className="panel-flat px-4 py-3.5">
+    <div
+      className="stat-card panel-flat px-4 py-3.5"
+      style={{ "--stat-accent": accent || "var(--accent)" } as CSSProperties}
+    >
       <div className="label">{label}</div>
       <div
         className={clsx("stat-value mt-2", mono && "metric")}
@@ -169,10 +172,10 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+    <div className="empty-state flex flex-col items-center justify-center px-6 py-14 text-center">
       <div
-        className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border"
-        style={{ borderColor: "var(--border)", background: "var(--surface-2)", color: "var(--accent)" }}
+        className="empty-state-glyph mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
+        style={{ color: "var(--accent)" }}
       >
         {icon || <Info size={20} />}
       </div>

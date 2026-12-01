@@ -127,7 +127,11 @@ export default function Compare() {
         <div className="space-y-4">
           {compareQuery.isError && <ErrorBox error={compareQuery.error} />}
           {compareIds.length < 2 && (
-            <Panel>
+            <Panel className="overflow-hidden">
+              <PanelHeader
+                title="Comparison"
+                subtitle="Rank, score, physical parameters and Monte Carlo robustness for two to six candidates"
+              />
               <EmptyState
                 icon={<Columns3 size={20} />}
                 title="Select at least two candidates"

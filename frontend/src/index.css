@@ -219,31 +219,42 @@ body {
       0 10px 26px -22px rgb(0 0 0 / 0.85);
   }
 
-  /* Stat cards: the edge is drawn harder than a body panel, so a row of figures
-     reads as an instrument face. The top hairline takes the value's own accent. */
+  /* Stat cards: the edge is drawn harder than a body panel and the face sits a
+     step above it, so a row of figures reads as an instrument plate rather than
+     a flat outlined box. The top rule carries the value's own accent colour. */
   .stat-card {
     overflow: hidden;
-    border-color: color-mix(in srgb, var(--border) 58%, var(--text) 24%);
+    background-color: color-mix(in srgb, var(--surface-2) 87%, var(--text) 13%);
+    background-image:
+      var(--grain-fine),
+      linear-gradient(180deg, color-mix(in srgb, var(--text) 10%, transparent), transparent 58%);
+    background-blend-mode: soft-light, normal;
+    border: 1px solid color-mix(in srgb, var(--border-strong) 72%, var(--text) 18%);
     box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--bg) 34%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--text) 15%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, var(--bg) 64%, transparent),
-      0 1px 0 color-mix(in srgb, var(--bg) 55%, transparent),
-      0 14px 30px -26px rgb(0 0 0 / 0.95);
+      inset 0 0 0 1px color-mix(in srgb, var(--bg) 42%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--text) 20%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--bg) 72%, transparent),
+      0 1px 0 color-mix(in srgb, var(--bg) 60%, transparent),
+      0 16px 34px -28px rgb(0 0 0 / 0.95);
   }
 
   .stat-card::after {
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
-    height: 1px;
+    height: 2px;
     pointer-events: none;
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--stat-accent, var(--accent)) 58%, transparent),
-      color-mix(in srgb, var(--stat-accent, var(--accent)) 18%, transparent) 48%,
-      transparent 90%
+      color-mix(in srgb, var(--stat-accent, var(--accent)) 80%, transparent),
+      color-mix(in srgb, var(--stat-accent, var(--accent)) 28%, transparent) 52%,
+      transparent 96%
     );
+  }
+
+  /* The label is engraved into the plate, so it is lifted off --faint. */
+  .stat-card .label {
+    color: color-mix(in srgb, var(--muted) 84%, var(--text) 16%);
   }
 
   /* Panel header: engraved rule under the title block. */
@@ -408,8 +419,15 @@ body {
   .data-table tbody tr:nth-child(even) td {
     background: color-mix(in srgb, var(--surface-2) 17%, transparent);
   }
+  .data-table tbody tr td {
+    transition: background-color 120ms ease;
+  }
+  /* A hairline marker follows the hovered row so the eye can cross a wide table. */
   .data-table tbody tr:hover td {
     background: color-mix(in srgb, var(--surface-2) 64%, transparent);
+  }
+  .data-table tbody tr:hover td:first-child {
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 52%, transparent);
   }
   .data-table tbody tr:last-child td {
     border-bottom: none;
@@ -554,8 +572,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .panel,
   .panel-flat,
+  .stat-card,
   .btn,
   .input,
+  .data-table tbody tr td,
   body {
     transition: none !important;
     animation: none !important;

@@ -220,8 +220,13 @@ export default function MissionLab() {
             <div className="space-y-2 p-3">
               {profilesQuery.isLoading && <Spinner label="Loading profiles…" />}
               {!(profilesQuery.data?.custom || []).length && !profilesQuery.isLoading && (
-                <div className="px-1 py-2 text-[11px]" style={{ color: "var(--muted)" }}>
-                  No custom profiles yet. Adjust weights and save one.
+                <div className="rounded-xl border" style={{ borderColor: "var(--border)" }}>
+                  <EmptyState
+                    compact
+                    icon={<Bookmark size={18} />}
+                    title="No saved profiles yet"
+                    description="Adjust the weight vector above and save it to keep a named decision profile."
+                  />
                 </div>
               )}
               {(profilesQuery.data?.custom || []).map((profile) => (

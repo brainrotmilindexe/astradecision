@@ -165,14 +165,21 @@ export function EmptyState({
   description,
   action,
   icon,
+  compact,
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
   icon?: ReactNode;
+  compact?: boolean;
 }) {
   return (
-    <div className="empty-state flex flex-col items-center justify-center px-6 py-14 text-center">
+    <div
+      className={clsx(
+        "empty-state flex flex-col items-center justify-center px-6 text-center",
+        compact ? "py-8" : "py-14",
+      )}
+    >
       <div
         className="empty-state-glyph mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
         style={{ color: "var(--accent)" }}

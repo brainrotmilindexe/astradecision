@@ -501,7 +501,11 @@ export function CandidateRadar({
   const data = criteria.map((criterion) => {
     const row: Record<string, string | number> = { criterion };
     candidates.forEach((candidate) => {
-      row[candidate.des] = candidate.normalized?.[criterion] ?? 0;
+      // The comparison endpoint returns per-criterion breakdowns rather than a
+      // `normalized` map, so fall back to the breakdown value. Without this the
+      // radar collapsed every candidate onto the origin.
+      const entry = candidate.breakdown?.find((item) => item.criterion === criterion);
+      row[candidate.des] = candidate.normalized?.[criterion] ?? entry?.normalized ?? 0;
     });
     return row;
   });

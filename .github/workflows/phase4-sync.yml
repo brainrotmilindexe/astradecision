@@ -2,8 +2,8 @@ name: phase4-sync
 on:
   workflow_dispatch:
     inputs:
-      payload:
-        description: base64 tar.gz of Phase IV files
+      url:
+        description: direct download URL of the Phase IV tar.gz
         required: true
 permissions:
   contents: write
@@ -14,9 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply payload
         env:
-          PAYLOAD: ${{ inputs.payload }}
+          URL: ${{ inputs.url }}
         run: |
-          echo "$PAYLOAD" | base64 -d > /tmp/payload.tar.gz
+          curl -fsSL "$URL" -o /tmp/payload.tar.gz
+          file /tmp/payload.tar.gz
           tar -xzf /tmp/payload.tar.gz -C .
           git config user.name "ASTRADECISION bot"
           git config user.email "bot@users.noreply.github.com"

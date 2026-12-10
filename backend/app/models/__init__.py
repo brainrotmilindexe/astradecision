@@ -8,6 +8,7 @@ from app.models.entities import (  # noqa: F401
     PipelineJob,
     Snapshot,
 )
+from app.models.scenario import Scenario  # noqa: F401
 
 __all__ = [
     "AnalysisRun",
@@ -17,5 +18,6 @@ __all__ = [
     "MissionProfile",
     "NeoObject",
     "PipelineJob",
+    "Scenario",
     "Snapshot",
 ]

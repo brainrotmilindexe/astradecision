@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible problem in the platform.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Do not include secrets or private data.
+        For a security problem, use SECURITY.md instead.
+  - type: input
+    id: page
+    attributes:
+      label: Page or endpoint
+      description: The URL or API route where the problem occurs.
+      placeholder: https://astradecision.onrender.com/learn?object=433
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps, in order.
+      placeholder: |
+        1. Open ...
+        2. Enter ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the error text and, if possible, a screenshot.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, operating system, and whether you used the public site or a local install.
+      placeholder: Firefox 133 on Windows 11; public site
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Asteroid id, snapshot id, console output or anything else that helps.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: This report contains no secrets or private data.
+          required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/brainrotmilindexe/astradecision/security/policy
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Documentation
+    url: https://github.com/brainrotmilindexe/astradecision/blob/main/docs/README.md
+    about: Read the documentation index before opening a documentation issue.

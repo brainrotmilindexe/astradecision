@@ -1,0 +1,61 @@
+name: Feature request
+description: Suggest a capability or an improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first, then the change you suggest. Please keep the
+        scientific limits of the platform in mind.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What can you not do today, and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Catalogue and exploration
+        - Knowledge and explanation
+        - Research studio
+        - Mission analysis
+        - Data and provenance
+        - Exports and manuscripts
+        - Documentation
+        - Deployment and operations
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: science
+    attributes:
+      label: Scientific impact
+      description: Does this add a calculation, change a dataset, or affect a research conclusion? If yes, describe the evidence and the validation needed.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and documentation.
+          required: true
+        - label: This request is about the platform, not a general astronomy question.
+          required: true

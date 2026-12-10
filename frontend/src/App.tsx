@@ -3,6 +3,9 @@ import { Shell } from "./components/Shell";
 import Overview from "./pages/Overview";
 import Catalog from "./pages/Catalog";
 import CatalogObject from "./pages/CatalogObject";
+import Explore from "./pages/Explore";
+import Orbits from "./pages/Orbits";
+import Scenarios from "./pages/Scenarios";
 import Asteroids from "./pages/Asteroids";
 import AsteroidDetail from "./pages/AsteroidDetail";
 import MissionLab from "./pages/MissionLab";
@@ -23,10 +26,13 @@ export default function App() {
         <Route path="/overview" element={<Overview />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:id" element={<CatalogObject />} />
+        <Route path="/explore" element={<Explore />} />
+        <Route path="/orbits" element={<Orbits />} />
         <Route path="/asteroids" element={<Asteroids />} />
         <Route path="/asteroids/:id" element={<AsteroidDetail />} />
         <Route path="/tracker" element={<Tracker />} />
         <Route path="/mission-lab" element={<MissionLab />} />
+        <Route path="/scenarios" element={<Scenarios />} />
         <Route path="/trade-offs" element={<TradeOffs />} />
         <Route path="/robustness" element={<Robustness />} />
         <Route path="/data-audit" element={<DataAudit />} />

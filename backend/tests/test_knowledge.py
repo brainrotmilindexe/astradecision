@@ -51,7 +51,7 @@ class TestTree:
         labels = [child["label"] for child in body["tree"]["children"]]
         assert labels == [
             "Identity", "Orbit", "Physical properties",
-            "Mission accessibility", "Astredecision analysis", "Research evidence",
+            "Mission accessibility", "Khagolanvesh analysis", "Research evidence",
         ]
 
     def test_eccentricity_branch_has_value_formula_and_source(self, client):

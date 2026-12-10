@@ -9,6 +9,9 @@ import {
   DatabaseZap,
   FileText,
   FlaskConical,
+  Bot,
+  BookMarked,
+  Download,
   Globe2,
   LayoutDashboard,
   Menu,
@@ -36,6 +39,9 @@ const NAV = [
       { to: "/learn", label: "Knowledge tree", icon: TreePine, blurb: "Branch to the science" },
       { to: "/search", label: "Search", icon: Search, blurb: "Everything, one query" },
       { to: "/themes", label: "Theme gallery", icon: Palette, blurb: "All 100 visual themes" },
+      { to: "/intelligence", label: "Intelligence", icon: Bot, blurb: "Ask the grounded guide" },
+      { to: "/glossary", label: "Glossary", icon: BookMarked, blurb: "Every term explained" },
+      { to: "/downloads", label: "Download centre", icon: Download, blurb: "Data, files, citations, API" },
     ],
   },
   {
@@ -96,9 +102,9 @@ function Logo() {
         </defs>
       </svg>
       <div>
-        <div className="font-display text-[15px] font-bold tracking-[0.14em]">ASTRADECISION</div>
-        <div className="text-[9px] uppercase tracking-[0.2em]" style={{ color: "var(--faint)" }}>
-          Mission intelligence
+        <div className="font-display text-[14px] font-bold tracking-[0.12em]">KHAGOLANVESH</div>
+        <div className="text-[9px] uppercase tracking-[0.16em]" style={{ color: "var(--faint)" }}>
+          खगोलान्वेष · Explore the cosmos
         </div>
       </div>
     </div>
@@ -234,7 +240,7 @@ export function Shell() {
           </button>
           <div className="mr-auto min-w-0">
             <div className="label">{current?.group || "Workspace"}</div>
-            <div className="truncate font-display text-sm font-semibold">{current?.label || "ASTRADECISION"}</div>
+            <div className="truncate font-display text-sm font-semibold">{current?.label || "KHAGOLANVESH"}</div>
           </div>
 
           <form onSubmit={submitSearch} className="relative hidden md:block">
@@ -258,6 +264,11 @@ export function Shell() {
               : "No dataset"}
           </div>
 
+          <NavLink to="/intelligence" className="btn !px-2.5 !py-1.5 text-xs" title="Ask KHAGOLANVESH Intelligence">
+            <Bot size={14} />
+            <span className="hidden lg:inline">Ask</span>
+          </NavLink>
+
           <NavLink to="/compare" className="btn !px-2.5 !py-1.5 text-xs" title="Comparison workspace">
             <Columns3 size={14} />
             <span className="metric">{compareIds.length}</span>
@@ -280,8 +291,8 @@ export function Shell() {
         </main>
 
         <footer className="border-t px-6 py-4 text-[10px]" style={{ borderColor: "var(--border)", color: "var(--faint)" }}>
-          ASTRADECISION · data from NASA/JPL NHATS &amp; SBDB · calculations reproducible from recorded
-          snapshot, weights, normalisation and seed
+          KHAGOLANVESH · explore the cosmos, understand the science · data from NASA/JPL NHATS &amp;
+          SBDB · calculations reproducible from the recorded snapshot, weights, normalisation and seed
         </footer>
       </div>
 

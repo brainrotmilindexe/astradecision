@@ -163,7 +163,7 @@ def research_markdown(db: Session, snapshot: Snapshot, base_weights: dict | None
     base_rank_by_id = {c["id"]: c["rank"] for c in baseline["candidates"]}
 
     lines: list[str] = []
-    lines.append("# ASTRADECISION — Generated Research Report")
+    lines.append("# KHAGOLANVESH — Generated Research Report")
     lines.append("")
     lines.append(f"Generated: {datetime.now(timezone.utc).isoformat()}  ")
     lines.append(f"Software version: `{APP_VERSION}` · Model version: `{me.MODEL_VERSION}`  ")
@@ -366,7 +366,7 @@ def reproducibility_bundle(db: Session, snapshot: Snapshot, run_uid: str | None 
         zf.writestr("manifest.json", json.dumps(manifest, indent=2, default=str))
         zf.writestr("dataset/candidates.csv", candidates_csv(db, snapshot))
         zf.writestr("README.md", (
-            "# ASTRADECISION reproducibility package\n\n"
+            "# KHAGOLANVESH reproducibility package\n\n"
             f"Snapshot `{snapshot.uid}` retrieved {snapshot.created_at.isoformat()}.\n\n"
             "Contents: manifest.json (parameters, seeds, software versions), runs/ (full analysis "
             "configurations and results), dataset/candidates.csv (cleaned dataset), raw/ (verbatim "
@@ -399,11 +399,11 @@ def build_export(db: Session, kind: str, fmt: str, payload_request: dict) -> Exp
         if fmt == "csv":
             content = ranking_csv(ranking)
             media = "text/csv"
-            name = f"astradecision_rankings_{stamp}.csv"
+            name = f"khagolanvesh_rankings_{stamp}.csv"
         elif fmt == "json":
             content = json.dumps(ranking, indent=2, default=str).encode("utf-8")
             media = "application/json"
-            name = f"astradecision_rankings_{stamp}.json"
+            name = f"khagolanvesh_rankings_{stamp}.json"
         else:
             raise ValueError("rankings export supports csv or json")
         path = _write(name, content)
@@ -414,14 +414,14 @@ def build_export(db: Session, kind: str, fmt: str, payload_request: dict) -> Exp
         if fmt == "csv":
             content = candidates_csv(db, snapshot)
             media = "text/csv"
-            name = f"astradecision_dataset_{stamp}.csv"
+            name = f"khagolanvesh_dataset_{stamp}.csv"
         elif fmt == "json":
             rows = [analysis.candidate_row(a) for a in db.query(Asteroid)
                     .filter(Asteroid.snapshot_id == snapshot.id).all()]
             content = json.dumps({"dataset": analysis.dataset_meta(db, snapshot), "candidates": rows},
                                  indent=2, default=str).encode("utf-8")
             media = "application/json"
-            name = f"astradecision_dataset_{stamp}.json"
+            name = f"khagolanvesh_dataset_{stamp}.json"
         else:
             raise ValueError("dataset export supports csv or json")
         path = _write(name, content)
@@ -431,14 +431,14 @@ def build_export(db: Session, kind: str, fmt: str, payload_request: dict) -> Exp
     if kind == "audit":
         audit = analysis.data_audit(db, snapshot.uid)
         content = json.dumps(audit, indent=2, default=str).encode("utf-8")
-        name = f"astradecision_data_audit_{stamp}.json"
+        name = f"khagolanvesh_data_audit_{stamp}.json"
         path = _write(name, content)
         return register_export(db, kind=kind, fmt="json", filename=name, path=path, content=content,
                                media_type="application/json", run_uid=None,
                                meta={"snapshot_uid": snapshot.uid})
     if kind == "research":
         content = research_markdown(db, snapshot)
-        name = f"astradecision_research_report_{stamp}.md"
+        name = f"khagolanvesh_research_report_{stamp}.md"
         path = _write(name, content)
         return register_export(db, kind=kind, fmt="md", filename=name, path=path, content=content,
                                media_type="text/markdown", run_uid=None,

@@ -1,4 +1,4 @@
-/** The ASTRADECISION visual theme library: exactly 100 complete themes.
+/** The KHAGOLANVESH visual theme library: exactly 100 complete themes.
  *
  *  A theme is not a colour swap. Each one defines a full design system:
  *  background and surface layers, text hierarchy, accents, semantic colours,

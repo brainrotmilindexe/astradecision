@@ -1,1 +1,1 @@
-"""ASTRADECISION backend package."""
+"""KHAGOLANVESH backend package."""

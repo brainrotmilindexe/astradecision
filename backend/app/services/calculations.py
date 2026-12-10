@@ -657,7 +657,7 @@ def build_catalogue_profile(record, assumed_albedo: float | None = None) -> dict
                     "opportunities are a separate dataset and are not inferred here."
                 ),
             ),
-            _section("Astredecision analysis", "analysis", [], note=(
+            _section("Khagolanvesh analysis", "analysis", [], note=(
                 "No decision score exists for catalogue objects: scores are computed "
                 "only inside a defined NHATS mission-target population."
             )),

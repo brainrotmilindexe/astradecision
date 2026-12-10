@@ -22,6 +22,9 @@ import Home from "./pages/Home";
 import Learn from "./pages/Learn";
 import SearchPage from "./pages/SearchPage";
 import Themes from "./pages/Themes";
+import Intelligence from "./pages/Intelligence";
+import Glossary from "./pages/Glossary";
+import Downloads from "./pages/Downloads";
 
 export default function App() {
   return (
@@ -32,6 +35,9 @@ export default function App() {
         <Route path="/learn" element={<Learn />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/themes" element={<Themes />} />
+        <Route path="/intelligence" element={<Intelligence />} />
+        <Route path="/glossary" element={<Glossary />} />
+        <Route path="/downloads" element={<Downloads />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:id" element={<CatalogObject />} />
         <Route path="/explore" element={<Explore />} />

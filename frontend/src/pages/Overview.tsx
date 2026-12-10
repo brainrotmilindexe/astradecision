@@ -38,7 +38,7 @@ export default function Overview() {
         <PageHeader
           eyebrow="Workspace 01 · Mission intelligence"
           title="No verified dataset yet"
-          description="ASTRADECISION never manufactures asteroid data. The platform is ready, but a NASA/JPL data acquisition run must complete before analytical workspaces can populate."
+          description="KHAGOLANVESH never manufactures asteroid data. The platform is ready, but a NASA/JPL data acquisition run must complete before analytical workspaces can populate."
         />
         <Panel>
           <EmptyState

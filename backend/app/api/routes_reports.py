@@ -50,7 +50,7 @@ def report_markdown(uid: str, title: str | None = Query(default=None, max_length
     return PlainTextResponse(
         reports.build_markdown(db, run, title),
         media_type="text/markdown; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="astradecision-report-{uid[:8]}.md"'},
+        headers={"Content-Disposition": f'attachment; filename="khagolanvesh-report-{uid[:8]}.md"'},
     )
 
 

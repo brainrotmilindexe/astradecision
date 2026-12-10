@@ -138,7 +138,7 @@ def compute_batch(request: BatchRequest, format: str = "json", db: Session = Dep
         return Response(
             content=buffer.getvalue(),
             media_type="text/csv",
-            headers={"Content-Disposition": 'attachment; filename="astradecision-batch-computation.csv"'},
+            headers={"Content-Disposition": 'attachment; filename="khagolanvesh-batch-computation.csv"'},
         )
     return {
         "count": len(rows),
@@ -309,7 +309,7 @@ def paper_file(uid: str, fmt: str, db: Session = Depends(get_db)):
     snapshot = _load_snapshot(db, document.snapshot_uid)
     verification = paper_service.verify_claims(snapshot, document.claims)
     stamp = document.created_at.strftime("%Y%m%d") if document.created_at else "manuscript"
-    base = f"astradecision-manuscript-v{document.version}-{stamp}"
+    base = f"khagolanvesh-manuscript-v{document.version}-{stamp}"
     if fmt == "md":
         return Response(
             content=document.markdown,

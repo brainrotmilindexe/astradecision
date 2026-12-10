@@ -53,7 +53,7 @@ export default function TradeOffs() {
           <button
             className="btn"
             onClick={() => {
-              const ok = downloadChartSvg("tradeoff-chart", "astradecision_tradeoffs.svg");
+              const ok = downloadChartSvg("tradeoff-chart", "khagolanvesh_tradeoffs.svg");
               notify(ok ? "Chart exported as SVG" : "Chart not ready");
             }}
           >

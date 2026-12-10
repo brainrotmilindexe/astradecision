@@ -171,7 +171,7 @@ def _source_items_nhats(asteroid: Asteroid | None) -> list[dict]:
 def _analysis_section(db: Session, asteroid: Asteroid | None) -> dict:
     if asteroid is None:
         return calc._section(
-            "Astredecision analysis", "analysis", [],
+            "Khagolanvesh analysis", "analysis", [],
             note=(
                 "No decision score exists for catalogue-only objects. Scores are computed "
                 "inside a defined NHATS mission-target population, never for a single object."
@@ -183,7 +183,7 @@ def _analysis_section(db: Session, asteroid: Asteroid | None) -> dict:
     dataset = analysis.build_dataset(db, snapshot, criteria, {"candidate_ids": [asteroid.id]})
     if not dataset["rows"]:
         return calc._section(
-            "Astredecision analysis", "analysis", [],
+            "Khagolanvesh analysis", "analysis", [],
             note="The object is not eligible for the default criteria configuration, so no score is reported.",
         )
     full = analysis.build_dataset(db, snapshot, criteria, None)
@@ -191,7 +191,7 @@ def _analysis_section(db: Session, asteroid: Asteroid | None) -> dict:
     candidate = next((c for c in ranked["candidates"] if c["id"] == asteroid.id), None)
     if candidate is None:
         return calc._section(
-            "Astredecision analysis", "analysis", [],
+            "Khagolanvesh analysis", "analysis", [],
             note="The object is excluded from the complete default ranking; no score is reported.",
         )
     items = []
@@ -226,7 +226,7 @@ def _analysis_section(db: Session, asteroid: Asteroid | None) -> dict:
         "inputs": {"weights": weights, "criteria": criteria},
         "value": candidate["score"],
         "status": calc.STATUS_CALCULATED,
-        "source": "ASTRADECISION decision engine",
+        "source": "KHAGOLANVESH decision engine",
         "reason": None,
         "notes": [
             f"rank {candidate['rank']} of {ranked['summary']['ranked']}",
@@ -237,7 +237,7 @@ def _analysis_section(db: Session, asteroid: Asteroid | None) -> dict:
         "implementation": "math_engine.composite_scores",
         "computed_at": calc._utcnow(),
     })
-    return calc._section("Astredecision analysis", "analysis", items)
+    return calc._section("Khagolanvesh analysis", "analysis", items)
 
 
 def build_profile(db: Session, identifier: str, assumed_albedo: float | None = None,
@@ -268,7 +268,7 @@ def build_profile(db: Session, identifier: str, assumed_albedo: float | None = N
     )
     analysis_section = (
         _analysis_section(db, asteroid) if include_analysis else
-        calc._section("Astredecision analysis", "analysis", [],
+        calc._section("Khagolanvesh analysis", "analysis", [],
                       note="Analysis disabled for this request.")
     )
 

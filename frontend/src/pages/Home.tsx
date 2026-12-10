@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
+  Bot,
   BookOpen,
   Compass,
   FlaskConical,
@@ -40,7 +41,7 @@ export default function Home() {
             <span style={{ color: "var(--accent)" }}>Then decide where to go.</span>
           </h1>
           <p className="mt-3 max-w-[620px] text-[14px] leading-relaxed" style={{ color: "var(--muted)" }}>
-            ASTRADECISION brings NASA/JPL asteroid data, orbital mechanics and mission
+            KHAGOLANVESH brings NASA/JPL asteroid data, orbital mechanics and mission
             accessibility into one place. Start with a plain answer. Open a branch when
             you want the calculation, the source and the uncertainty behind it.
           </p>
@@ -68,6 +69,29 @@ export default function Home() {
             <span>{status?.software_version ? `Software ${status.software_version}` : "Reproducible calculations"}</span>
           </div>
         </div>
+      </section>
+
+      <section className="mt-3">
+        <Link
+          to="/intelligence"
+          className="panel flex flex-wrap items-center gap-3 !p-4 transition hover:-translate-y-0.5"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg" style={{ background: "var(--accent)", color: "var(--on-accent)" }}>
+            <Bot size={18} />
+          </span>
+          <span className="min-w-[200px] flex-1">
+            <span className="block font-display text-[13.5px] font-semibold">
+              Ask KHAGOLANVESH Intelligence
+            </span>
+            <span className="block text-[11.5px] leading-snug" style={{ color: "var(--muted)" }}>
+              “Explain this asteroid's orbit.” “What does delta-v mean?” The guide answers from the
+              real records and links to its evidence. It says when a value is missing.
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1 text-[11.5px] font-medium" style={{ color: "var(--accent)" }}>
+            Start a conversation <ArrowRight size={12} />
+          </span>
+        </Link>
       </section>
 
       <section className="mt-4" aria-labelledby="start-heading">

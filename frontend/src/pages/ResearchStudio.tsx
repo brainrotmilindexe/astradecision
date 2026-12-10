@@ -66,7 +66,7 @@ function downloadCsv(rows: BatchRow[]) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = "astradecision-batch-computation.csv";
+  anchor.download = "khagolanvesh-batch-computation.csv";
   anchor.click();
   URL.revokeObjectURL(url);
 }

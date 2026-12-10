@@ -17,6 +17,7 @@ from app.api import (
     routes_explore,
     routes_exports,
     routes_knowledge,
+    routes_intelligence,
     routes_pipeline,
     routes_profiles,
     routes_reports,
@@ -55,7 +56,7 @@ async def lifespan(app: FastAPI):
         logger.exception(
             "database initialisation failed; the API starts, but data endpoints may fail"
         )
-    logger.info("ASTRADECISION API v%s ready", APP_VERSION)
+    logger.info("KHAGOLANVESH API v%s ready", APP_VERSION)
     if AUTO_ACQUIRE and database_ready:
         _seed_if_empty()
         _seed_catalog_if_empty()
@@ -67,7 +68,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="ASTRADECISION API",
+    title="KHAGOLANVESH API",
     version=APP_VERSION,
     description=(
         "Near-Earth asteroid mission intelligence: reproducible data acquisition from NASA/JPL "
@@ -90,6 +91,7 @@ for router in (
     routes_catalog.router,
     routes_explore.router,
     routes_knowledge.router,
+    routes_intelligence.router,
     routes_experiments.router,
     routes_candidates.router,
     routes_analysis.router,
@@ -167,7 +169,7 @@ else:
     @app.get("/")
     def root():
         return {
-            "app": "ASTRADECISION",
+            "app": "KHAGOLANVESH",
             "version": APP_VERSION,
             "api": "/api",
             "docs": "/docs",

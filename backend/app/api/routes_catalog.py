@@ -174,7 +174,7 @@ def catalog_export(
     return StreamingResponse(
         rows(),
         media_type="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="astradecision_neo_catalog.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="khagolanvesh_neo_catalog.csv"'},
     )
 
 

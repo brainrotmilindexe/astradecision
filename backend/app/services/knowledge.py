@@ -46,7 +46,7 @@ CONCEPTS: list[dict] = [
         "plain": "The average size of an orbit. It sets how long one lap around the Sun takes.",
         "technical": "Half the longest diameter of the orbital ellipse, in astronomical units (AU).",
         "formula": "T = 2 pi sqrt(a^3 / mu_sun)",
-        "source": "JPL SBDB osculating elements; ASTRADECISION calculation orbital.period.",
+        "source": "JPL SBDB osculating elements; KHAGOLANVESH calculation orbital.period.",
         "page": "/orbits",
     },
     {
@@ -58,7 +58,7 @@ CONCEPTS: list[dict] = [
             "It relates the perihelion and aphelion distances to the semi-major axis."
         ),
         "formula": "q = a (1 - e)   and   Q = a (1 + e)",
-        "source": "JPL SBDB osculating elements; ASTRADECISION calculations orbital.perihelion and orbital.aphelion.",
+        "source": "JPL SBDB osculating elements; KHAGOLANVESH calculations orbital.perihelion and orbital.aphelion.",
         "page": "/orbits",
     },
     {
@@ -76,7 +76,7 @@ CONCEPTS: list[dict] = [
         "plain": "The closest point of the orbit to the Sun.",
         "technical": "The smallest heliocentric distance on the orbit, in AU.",
         "formula": "q = a (1 - e)",
-        "source": "Derived by ASTRADECISION from JPL a and e, and compared with the published q.",
+        "source": "Derived by KHAGOLANVESH from JPL a and e, and compared with the published q.",
         "page": "/orbits",
     },
     {
@@ -85,7 +85,7 @@ CONCEPTS: list[dict] = [
         "plain": "The farthest point of the orbit from the Sun.",
         "technical": "The largest heliocentric distance on the orbit, in AU.",
         "formula": "Q = a (1 + e)",
-        "source": "Derived by ASTRADECISION from JPL a and e.",
+        "source": "Derived by KHAGOLANVESH from JPL a and e.",
         "page": "/orbits",
     },
     {
@@ -94,7 +94,7 @@ CONCEPTS: list[dict] = [
         "plain": "The time for one full orbit around the Sun.",
         "technical": "Two-body period from Kepler's third law, in days; planetary perturbations are ignored.",
         "formula": "T = 2 pi sqrt(a^3 / mu_sun),  mu_sun = 2.959122082855911e-4 AU^3/day^2",
-        "source": "ASTRADECISION calculation orbital.period.",
+        "source": "KHAGOLANVESH calculation orbital.period.",
         "page": "/orbits",
     },
     {
@@ -103,7 +103,7 @@ CONCEPTS: list[dict] = [
         "plain": "How fast the orbit turns, measured in degrees per day.",
         "technical": "The average angular rate of the object along its orbit.",
         "formula": "n = 360 / T",
-        "source": "ASTRADECISION calculation orbital.mean_motion.",
+        "source": "KHAGOLANVESH calculation orbital.mean_motion.",
         "page": "/orbits",
     },
     {
@@ -115,7 +115,7 @@ CONCEPTS: list[dict] = [
             "Apollo: a >= 1 and q <= 1.017. Amor: 1.017 < q < 1.3 (AU)."
         ),
         "formula": None,
-        "source": "Conventional JPL near-Earth orbit classes; ASTRADECISION calculation orbital.group_check.",
+        "source": "Conventional JPL near-Earth orbit classes; KHAGOLANVESH calculation orbital.group_check.",
         "page": "/catalog",
     },
     {
@@ -145,7 +145,7 @@ CONCEPTS: list[dict] = [
             "(Calculated) or an explicitly assumed albedo (Estimated). A missing albedo gives no value."
         ),
         "formula": "D = 1329 / sqrt(p_V) * 10^(-H/5)",
-        "source": "JPL SBDB; ASTRADECISION calculation physical.diameter_h_albedo.",
+        "source": "JPL SBDB; KHAGOLANVESH calculation physical.diameter_h_albedo.",
         "page": "/catalog",
     },
     {
@@ -208,7 +208,7 @@ CONCEPTS: list[dict] = [
             "Cost criteria are inverted so that higher is always better."
         ),
         "formula": "z = (x - min) / (max - min), inverted for cost criteria",
-        "source": "ASTRADECISION math_engine.normalize_matrix.",
+        "source": "KHAGOLANVESH math_engine.normalize_matrix.",
         "page": "/methodology",
     },
     {
@@ -217,7 +217,7 @@ CONCEPTS: list[dict] = [
         "plain": "How much you care about each criterion. Weights are a preference, not a fact.",
         "technical": "Non-negative weights that sum to 1 across the active criteria.",
         "formula": "sum_j w_j = 1,  w_j >= 0",
-        "source": "ASTRADECISION decision engine configuration.",
+        "source": "KHAGOLANVESH decision engine configuration.",
         "page": "/mission-lab",
     },
     {
@@ -229,7 +229,7 @@ CONCEPTS: list[dict] = [
             "within one population and is not mission feasibility."
         ),
         "formula": "S_i = sum_j w_j z_ij",
-        "source": "ASTRADECISION calculation analysis.weighted_score.",
+        "source": "KHAGOLANVESH calculation analysis.weighted_score.",
         "page": "/mission-lab",
     },
     {
@@ -241,7 +241,7 @@ CONCEPTS: list[dict] = [
             "to the active criteria and the analysed population."
         ),
         "formula": "x dominates y if x_j >= y_j for all j and x_j > y_j for at least one j",
-        "source": "ASTRADECISION math_engine.pareto_dominance.",
+        "source": "KHAGOLANVESH math_engine.pareto_dominance.",
         "page": "/trade-offs",
     },
     {
@@ -250,7 +250,7 @@ CONCEPTS: list[dict] = [
         "plain": "A test of how much the ranking changes when the weights change.",
         "technical": "One-at-a-time weight sweeps with Spearman rank correlation and top-k overlap against the base ranking.",
         "formula": "rho = Spearman(rank_base, rank_sweep)",
-        "source": "ASTRADECISION math_engine.weight_sensitivity.",
+        "source": "KHAGOLANVESH math_engine.weight_sensitivity.",
         "page": "/robustness",
     },
     {
@@ -262,7 +262,7 @@ CONCEPTS: list[dict] = [
             "re-ranks the fixed population. Frequencies describe preference uncertainty, not physical probability."
         ),
         "formula": "w ~ Dirichlet(alpha),  alpha_j = 1",
-        "source": "ASTRADECISION monte_carlo.monte_carlo_weights.",
+        "source": "KHAGOLANVESH monte_carlo.monte_carlo_weights.",
         "page": "/robustness",
     },
     {
@@ -271,7 +271,7 @@ CONCEPTS: list[dict] = [
         "plain": "A number from -1 to 1 that says how similar two rankings are.",
         "technical": "Spearman rho is the Pearson correlation of average ranks; Kendall tau-b corrects for ties.",
         "formula": "rho = corr(rank(x), rank(y))",
-        "source": "ASTRADECISION math_engine.spearman_rank_correlation and kendall_tau_b.",
+        "source": "KHAGOLANVESH math_engine.spearman_rank_correlation and kendall_tau_b.",
         "page": "/robustness",
     },
     {
@@ -280,7 +280,7 @@ CONCEPTS: list[dict] = [
         "plain": "The fraction of the leading candidates that two rankings share.",
         "technical": "Size of the intersection of the two top-k sets divided by k.",
         "formula": "overlap = |A_k ∩ B_k| / k",
-        "source": "ASTRADECISION math_engine.top_k_overlap.",
+        "source": "KHAGOLANVESH math_engine.top_k_overlap.",
         "page": "/robustness",
     },
     {
@@ -289,7 +289,7 @@ CONCEPTS: list[dict] = [
         "plain": "A saved copy of one analysis: the data, the settings, the seed and every result.",
         "technical": "Immutable record with dataset version, configuration, calculation version and a SHA-256 checksum.",
         "formula": None,
-        "source": "ASTRADECISION research_snapshots table.",
+        "source": "KHAGOLANVESH research_snapshots table.",
         "page": "/research-studio",
     },
     {
@@ -298,7 +298,7 @@ CONCEPTS: list[dict] = [
         "plain": "The record of where a number came from and how it was computed.",
         "technical": "Append-only calculation records with inputs, formula, version, status and a digest.",
         "formula": None,
-        "source": "ASTRADECISION calculation_records table.",
+        "source": "KHAGOLANVESH calculation_records table.",
         "page": "/research-studio",
     },
     {
@@ -307,7 +307,7 @@ CONCEPTS: list[dict] = [
         "plain": "A fingerprint of a result. If the fingerprint matches, the result is the same.",
         "technical": "SHA-256 over the canonicalised snapshot outputs, excluding timestamps and durations.",
         "formula": "sha256(canonical_json(outputs))",
-        "source": "ASTRADECISION research_data.checksum.",
+        "source": "KHAGOLANVESH research_data.checksum.",
         "page": "/research-studio",
     },
     {
@@ -316,7 +316,7 @@ CONCEPTS: list[dict] = [
         "plain": "A fixed starting number that makes a random simulation repeatable.",
         "technical": "Seed passed to numpy default_rng before the Dirichlet draws.",
         "formula": None,
-        "source": "ASTRADECISION Monte Carlo configuration.",
+        "source": "KHAGOLANVESH Monte Carlo configuration.",
         "page": "/robustness",
     },
     {
@@ -352,7 +352,7 @@ CONCEPTS: list[dict] = [
         "plain": "Tests how a wider delta-v and duration envelope changes the candidate population.",
         "technical": "Recorded comparison of a focused and a broader NHATS acquisition with fixed criteria and weights.",
         "formula": None,
-        "source": "ASTRADECISION recorded experiment bundle.",
+        "source": "KHAGOLANVESH recorded experiment bundle.",
         "page": "/research-studio",
     },
     {
@@ -361,7 +361,7 @@ CONCEPTS: list[dict] = [
         "plain": "Tests how the ranking responds when preference weights change.",
         "technical": "One-at-a-time weight sweeps and normalisation comparison on a fixed population.",
         "formula": None,
-        "source": "ASTRADECISION research bundle, sensitivity block.",
+        "source": "KHAGOLANVESH research bundle, sensitivity block.",
         "page": "/research-studio",
     },
     {
@@ -370,7 +370,7 @@ CONCEPTS: list[dict] = [
         "plain": "Tests how often each candidate wins under many random weight sets.",
         "technical": "Seeded Dirichlet weight perturbation with rank stability and top-1 frequencies.",
         "formula": None,
-        "source": "ASTRADECISION research bundle, monte_carlo block.",
+        "source": "KHAGOLANVESH research bundle, monte_carlo block.",
         "page": "/research-studio",
     },
     {
@@ -380,7 +380,7 @@ CONCEPTS: list[dict] = [
         "plain": "Finds the candidates that are not beaten on every criterion at once.",
         "technical": "Non-dominated frontier on the direction-corrected criterion matrix.",
         "formula": None,
-        "source": "ASTRADECISION research bundle, pareto block.",
+        "source": "KHAGOLANVESH research bundle, pareto block.",
         "page": "/research-studio",
     },
     {
@@ -389,7 +389,7 @@ CONCEPTS: list[dict] = [
         "plain": "Tests how the population size changes the outcome. It needs two complete datasets.",
         "technical": "Requires two acquisitions; the platform stores one active NHATS snapshot, so E5 reports itself unavailable.",
         "formula": None,
-        "source": "ASTRADECISION experiment registry.",
+        "source": "KHAGOLANVESH experiment registry.",
         "page": "/research-studio",
     },
     {
@@ -398,7 +398,7 @@ CONCEPTS: list[dict] = [
         "plain": "Checks whether simpler ranking rules agree with the weighted model.",
         "technical": "Single-criterion rankings and equal weights compared by Spearman rho and top-k overlap.",
         "formula": None,
-        "source": "ASTRADECISION research bundle, alternative_methods block.",
+        "source": "KHAGOLANVESH research bundle, alternative_methods block.",
         "page": "/research-studio",
     },
 ]
@@ -407,7 +407,7 @@ CONCEPT_BY_ID = {concept["id"]: concept for concept in CONCEPTS}
 
 #: Static page registry for search results.
 PAGES = [
-    {"href": "/", "title": "Start here", "description": "What Astredecision is and where to begin."},
+    {"href": "/", "title": "Start here", "description": "What Khagolanvesh is and where to begin."},
     {"href": "/overview", "title": "Mission intelligence overview", "description": "Current population, leaderboard and dataset health."},
     {"href": "/catalog", "title": "NEO catalogue", "description": "Browse the SBDB near-Earth object catalogue."},
     {"href": "/explore", "title": "Relationship explorer", "description": "Compare orbital and physical properties across the catalogue."},
@@ -681,7 +681,7 @@ def build_tree(db: Session, identifier: str) -> dict:
             _node("accessibility", "Mission accessibility", 2,
                   "Trajectory-specific opportunities. Not inferred from the orbit.",
                   concept_id="delta-v", children=access_children),
-            _node("analysis", "Astredecision analysis", 2,
+            _node("analysis", "Khagolanvesh analysis", 2,
                   "How the candidate scores under the default criteria, and why.",
                   concept_id="weighted-score", children=analysis_children),
             _node("evidence", "Research evidence", 2,

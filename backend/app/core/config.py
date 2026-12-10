@@ -1,4 +1,4 @@
-"""Application configuration for ASTRADECISION.
+"""Application configuration for KHAGOLANVESH.
 
 All values are environment-overridable so the same code runs in local
 development, CI and a deployed environment without modification.
@@ -8,13 +8,13 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-APP_NAME = "ASTRADECISION"
+APP_NAME = "KHAGOLANVESH"
 APP_VERSION = "1.0.0"
 MODEL_VERSION = "mcda-1.0.0"
 
 # backend/app/core/config.py -> project root
 ROOT = Path(__file__).resolve().parents[3]
-DATA_DIR = Path(os.getenv("ASTRADECISION_DATA_DIR", str(ROOT / "data")))
+DATA_DIR = Path(os.getenv("KHAGOLANVESH_DATA_DIR", str(ROOT / "data")))
 
 RAW_DIR = DATA_DIR / "raw"
 SNAPSHOT_DIR = DATA_DIR / "snapshots"
@@ -40,11 +40,11 @@ DATABASE_URL = _normalise_database_url(
 
 # Built frontend served by the API in the container image. Empty/absent means
 # the app runs API-only (local development uses the Vite dev server instead).
-STATIC_DIR = Path(os.getenv("ASTRADECISION_STATIC_DIR", str(ROOT / "frontend" / "dist")))
+STATIC_DIR = Path(os.getenv("KHAGOLANVESH_STATIC_DIR", str(ROOT / "frontend" / "dist")))
 
 # When set, a freshly provisioned instance with no completed snapshot queues
 # one acquisition at startup so a new deployment is never left without data.
-AUTO_ACQUIRE = os.getenv("ASTRADECISION_AUTO_ACQUIRE", "").strip().lower() in {"1", "true", "yes"}
+AUTO_ACQUIRE = os.getenv("KHAGOLANVESH_AUTO_ACQUIRE", "").strip().lower() in {"1", "true", "yes"}
 
 NHATS_API = "https://ssd-api.jpl.nasa.gov/nhats.api"
 
@@ -84,16 +84,16 @@ SBDB_NEO_FIELDS = [
     "pha",
 ]
 
-HTTP_TIMEOUT_SECONDS = float(os.getenv("ASTRADECISION_HTTP_TIMEOUT", "60"))
-HTTP_MAX_RETRIES = int(os.getenv("ASTRADECISION_HTTP_RETRIES", "4"))
+HTTP_TIMEOUT_SECONDS = float(os.getenv("KHAGOLANVESH_HTTP_TIMEOUT", "60"))
+HTTP_MAX_RETRIES = int(os.getenv("KHAGOLANVESH_HTTP_RETRIES", "4"))
 HTTP_USER_AGENT = os.getenv(
-    "ASTRADECISION_USER_AGENT",
-    "ASTRADECISION/1.0 (academic research; contact: local-operator)",
+    "KHAGOLANVESH_USER_AGENT",
+    "KHAGOLANVESH/1.0 (academic research; contact: local-operator)",
 )
 CORS_ORIGINS = [
     o.strip()
     for o in os.getenv(
-        "ASTRADECISION_CORS_ORIGINS",
+        "KHAGOLANVESH_CORS_ORIGINS",
         "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173",
     ).split(",")
     if o.strip()

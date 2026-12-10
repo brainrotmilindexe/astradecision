@@ -2,7 +2,7 @@
 
 Purpose
 -------
-ASTRADECISION originally ingested only the narrow NHATS mission-target
+KHAGOLANVESH originally ingested only the narrow NHATS mission-target
 population (a few thousand objects that satisfy a delta-v/duration envelope).
 This module adds the second, independent data domain: the full SBDB near-Earth
 object catalogue, used for exploration of orbital and physical properties.
@@ -180,7 +180,7 @@ def fetch_catalog_payload(timeout: float = 180.0) -> dict:
     """
     params = {"fields": ",".join(QUERY_FIELDS), **QUERY_PARAMS}
     with httpx.Client(timeout=timeout, follow_redirects=True,
-                      headers={"User-Agent": f"ASTRADECISION/{APP_VERSION} (catalogue ingestion)"}) as client:
+                      headers={"User-Agent": f"KHAGOLANVESH/{APP_VERSION} (catalogue ingestion)"}) as client:
         response = client.get(SBDB_QUERY_ENDPOINT, params=params)
     if response.status_code != 200:
         raise RuntimeError(

@@ -21,7 +21,7 @@ router = APIRouter()
 def health():
     return {
         "status": "ok",
-        "app": "ASTRADECISION",
+        "app": "KHAGOLANVESH",
         "software_version": APP_VERSION,
         "model_version": me.MODEL_VERSION,
         "time": datetime.now(timezone.utc).isoformat(),

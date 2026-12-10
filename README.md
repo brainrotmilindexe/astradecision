@@ -1,401 +1,277 @@
-# ASTRADECISION
+# KHAGOLANVESH
 
-**Near-Earth asteroid mission intelligence and multi-criteria research explorer.**
+### खगोलान्वेष
 
-ASTRADECISION is a full-stack research application for analysing which near-Earth asteroids offer
-defensible trade-offs between mission delta-v, mission duration, physical characteristics and orbital
-information quality — and how much those conclusions move when mission priorities change.
+**Explore the cosmos. Understand the science.**
 
-It is built as the interactive companion to a research paper. Everything numerical comes from the
-official NASA/JPL NHATS and SBDB APIs, processed by a tested analytical engine. There is no synthetic
-asteroid data, no hardcoded ranking, and no client-side scoring.
-
----
-
-**Live application:** <https://astradecision.onrender.com> — the deployed platform. The host is a free
-instance, so the first request after a period of inactivity can take a moment to wake.
-
-**Interface gallery:** [docs/screenshots](docs/screenshots/README.md) — the interface in all three visual
-themes, workspace by workspace, captured from the live deployment.
-
-<p align="center">
-  <img src="docs/screenshots/01-overview-solar-observatory.jpg" alt="Mission intelligence overview: leaderboard, dataset health and Pareto summary in the Solar Observatory theme" width="49%">
-  <img src="docs/screenshots/06-mission-lab.jpg" alt="Mission Lab: weight sliders, live rankings and per-candidate score breakdown" width="49%">
-</p>
+KHAGOLANVESH is a scientific intelligence platform for near-Earth asteroid
+exploration, orbital analysis, reproducible research and mission-target
+decision support. It runs at **https://astradecision.onrender.com** and uses
+NASA/JPL NHATS and SBDB data.
 
 ---
 
-## 1. Research problem
+## The Meaning Behind KHAGOLANVESH
 
-> Which near-Earth asteroid targets offer the strongest trade-offs across propulsion requirements,
-> mission duration and physical characteristics, and how stable are their rankings when decision
-> weights change?
+### The name
 
-Asteroid target selection is inherently multi-criteria. A low-delta-v target may require a long
-mission; a large target may be hard to reach. The platform therefore does not declare a universally
-best asteroid. It computes rankings for an explicit preference vector, exposes every weighted
-contribution, identifies Pareto-efficient trade-offs, and quantifies ranking stability under sampled
-preferences.
+**KHAGOLANVESH** is a Sanskrit-inspired name created for this platform. It is
+not a classical Sanskrit compound and is not claimed to be one. It joins two
+Sanskrit ideas:
 
----
+- **खगोल (Khagola)** — the celestial sphere, the astronomical realm, the cosmos.
+- **अन्वेषण (Anveṣaṇa)** — exploration, investigation, inquiry, the search for
+  understanding.
 
-## 2. What is implemented
+### Transliteration and pronunciation
 
-### Data acquisition (real, reproducible)
-
-- **NASA/JPL NHATS API** (`https://ssd-api.jpl.nasa.gov/nhats.api`) summary query for the accessible
-  population, plus per-object detail queries that return the two documented trajectory opportunities
-  (minimum delta-v and minimum duration).
-- **NASA/JPL SBDB APIs**: one bulk `sbdb_query.api` request for the NEO physical-property table and
-  per-object `sbdb.api` lookups for physical parameters with uncertainties and references.
-- Raw responses are written verbatim under `data/raw/<snapshot-uid>/` with SHA-256 checksums and a
-  request manifest (endpoint, query parameters, retrieval timestamp, HTTP status, attempts, latency).
-- Each acquisition creates an immutable `Snapshot` row with API versions, counts, checksums,
-  validation report, exclusions and a transformation log.
-- Retries with exponential backoff, request timeouts, rate limiting, schema checks and explicit
-  failure states. A failed refresh never replaces the last verified snapshot.
-
-### Scientific preprocessing
-
-- Explicit unit conversion (NHATS sizes are metres, SBDB diameters kilometres).
-- Range validation; invalid values are cleared and flagged, never silently used.
-- Duplicate identification and normalised designation matching (numbered objects compared by integer
-  value, provisional designations by canonical string). Current snapshots: **629/629** and
-  **7,234/7,234** NHATS records matched to SBDB (100% in both).
-- Diameter resolution with an explicit precedence chain and provenance:
-  1. published SBDB diameter → `sbdb_published`;
-  2. `D = 1329 / √p_V · 10^(−H/5)` when both H and albedo exist → `estimated_h_albedo`;
-  3. NHATS size-interval midpoint (derived from assumed albedo bounds) → `nhats_size_range_midpoint`,
-     flagged as derived and carrying the half-range as an uncertainty bound;
-  4. otherwise unavailable → candidate excluded from ranking with a recorded reason.
-- No albedo is ever assumed. Missing values remain `NULL`; they are never converted to zero.
-
-### Multi-criteria decision analysis
-
-- Min–max normalisation with cost inversion, percentile normalisation, constant-column handling
-  (neutral 0.5) and missing-data exclusion.
-- Weighted-sum composite score `S_i = Σ w_j z_ij` with strictly validated weights
-  (non-negative, sum = 1 across active criteria).
-- `delta_v` and `duration` are always taken from the **same** NHATS opportunity record. The separate
-  minimum-duration opportunity is reported but never mixed into an artificial profile.
-- Full per-candidate breakdown: source, raw value, unit, normalised value, weight, contribution,
-  final score and rank.
-- Baseline (equal-weight) ranks and rank movement are computed by the backend.
-
-### Pareto analysis
-
-Mathematically correct non-dominance detection on direction-corrected normalised values, with
-dominated/non-dominated counts, frontier extraction and explicit interpretation of what Pareto
-efficiency does and does not mean.
-
-### Monte Carlo robustness
-
-Dirichlet weight sampling implemented explicitly via normalised Gamma variates, seeded for
-reproducibility. Streaming rank moments keep memory bounded at 7,228 candidates, and full rank
-histograms are retained for the top 50 by mean rank and top 50 by Top-1 frequency (exact medians for
-those; every candidate still reports exact rank moments). 10,000 simulations over 7,228 candidates
-complete in roughly 15 s. Reported outputs are observed from the generated simulations:
-
-- Top-1 / Top-3 / Top-5 / Top-k inclusion frequencies;
-- mean and standard-deviation rank, plus exact median rank for histogram-tracked candidates;
-- best and worst observed rank, mean and standard deviation of score;
-- rank-distribution heatmap data, distinct winners, Top-1 entropy and leader share.
-
-### Statistics and sensitivity
-
-- Spearman ρ (average ranks, tie-corrected) and Kendall τ-b, validated against SciPy reference values.
-- One-at-a-time weight sweeps with Spearman correlation and top-k overlap at every step.
-- Min–max vs percentile ranking comparison.
-- Filter sensitivity across population subsets.
-- Criterion correlation matrix and descriptive statistics.
-
-### Interactive application
-
-Twelve independent workspaces, all backed by real API calls:
-
-| Route | Workspace |
+| Form | Text |
 |---|---|
-| `/overview` | Mission intelligence overview, leaderboard, dataset health |
-| `/asteroids` | Search, filter, sort, compare, column customisation, CSV export |
-| `/asteroids/:id` | Full candidate profile with live JPL opportunities and physical parameters |
-| `/tracker` | Live NeoWs close approaches, Earth-fixed JPL Horizons sub-points, coverage and cache-fallback status |
-| `/mission-lab` | Weight sliders, presets, saved profiles, live rankings and breakdowns |
-| `/trade-offs` | Pareto scatter, correlation matrix, parallel coordinates, frontier table |
-| `/robustness` | Monte Carlo configuration, frequencies, heatmap, stability, persistence |
-| `/compare` | 2–6 candidate comparison, radar, contributions, matrix, robustness |
-| `/data-audit` | Endpoints, parameters, checksums, transformations, exclusions, missing data, **snapshot delta comparison** |
-| `/methodology` | Equations, live worked examples, limitations, sources |
-| `/research` | Draft report sections, bibliography, exports and reproducibility bundles |
-| `/pipeline` | Connectivity, acquisition, analysis jobs, real stage progress, logs, retries |
+| Devanagari | खगोलान्वेष |
+| Latin transliteration | Khagolānveṣa |
+| Brand spelling | KHAGOLANVESH |
+| Approximate pronunciation | khuh-GOH-laan-vesh |
 
-### Exports
+The joining vowel is lengthened in the brand form. The final sound is "sh",
+as in "shanti".
 
-Rankings CSV/JSON, cleaned dataset CSV/JSON, audit JSON, Markdown research report, Monte Carlo CSV,
-and a reproducibility ZIP containing raw payloads, request manifest, cleaned dataset and run
-configurations. Chart SVG export is available in the trade-off workspace.
+### Why this name
 
----
+Asteroid science is not only a catalogue of objects. It is a chain of
+investigation: observe an object, measure its properties, derive what the
+measurements support, test how the conclusions respond to different
+assumptions, and publish evidence that another researcher can reproduce.
 
-## 3. Architecture
+The name carries both halves of that work. **Khagola** is the subject: the
+celestial sphere and the bodies in it. **Anveṣaṇa** is the method: systematic
+inquiry rather than passive display. Together they describe a platform that
+helps a person move from a simple question — *what is this asteroid?* — to a
+traceable scientific answer.
 
-```
-frontend/  React 18 + TypeScript + Vite + Tailwind + Recharts + TanStack Query + React Router
-backend/   FastAPI + SQLAlchemy 2 + Pydantic 2 + NumPy + SciPy (tests) + SQLite
-data/      raw payloads · snapshots · processed detail cache · exports · SQLite database
-docs/      architecture, methodology, API, data sources, reproducibility, limitations
-scripts/   acquisition, validation, processing, analysis, export CLIs
-```
+### Scientific mission
 
-The backend owns all calculations. The frontend sends the configuration and renders the returned
-values; it contains no independent scoring or ranking logic.
+1. Make asteroid data understandable without weakening it.
+2. Keep every derived value tied to its source, formula and validation status.
+3. Make research experiments reproducible from a recorded snapshot.
+4. Help users compare mission targets without confusing a preference score
+   with mission feasibility.
+5. Explain the limits of the data as clearly as the results.
 
-```
-backend/app/
-  api/        routes: data, candidates, analysis, profiles, pipeline, exports
-  core/       configuration, structured logging
-  database/   engine, session, initialisation
-  models/     Snapshot, Asteroid, MissionProfile, AnalysisRun, PipelineJob, ExportArtifact
-  schemas/    Pydantic request models with validation
-  services/   nhats, sbdb, tracker, horizons, http_client, acquisition, cleaning, units,
-              math_engine, monte_carlo, analysis, snapshot_compare, candidate_detail, exports, jobs
-  tests/      math, cleaning, tracker and API suites (106 tests)
-```
+### Long-term vision
+
+KHAGOLANVESH aims to become a complete research environment in which a
+beginner, an astronomy enthusiast, an engineering student and a researcher use
+the same verified records: to discover, understand, investigate, compare,
+verify and communicate scientific knowledge about near-Earth objects.
 
 ---
 
-## 4. Scientific model
+## What the platform does
 
-Criterion definitions and directions:
+### Exploration
 
-| Criterion | Unit | Direction | Source |
-|---|---|---|---|
-| Mission delta-v | km/s | cost | NHATS `min_dv.dv` |
-| Mission duration | days | cost | NHATS `min_dv.dur` (same opportunity) |
-| Diameter | km | benefit | SBDB → H+albedo → NHATS interval (flagged) |
-| Orbit condition code | 0–9 | cost | NHATS `occ` (exploratory only) |
+- **NEO catalogue** — browse SBDB near-Earth objects, filter by group, size and
+  PHA status, open an object record and export the filtered catalogue as CSV.
+- **Orbit workspace** — draw and compare real orbits in two and three
+  dimensions, with the orbital elements and their meanings.
+- **Asteroid explorer** — search NHATS candidates and inspect their physical,
+  orbital and accessibility records.
+- **Relationship explorer** — compare properties across the population.
+- **NEO tracker** — watch documented close approaches. A close approach is not
+  an impact probability.
 
-Normalisation:
+### Understanding
 
-```
-z_i = (x_i − x_min) / (x_max − x_min)             benefit
-z_i = (x_max − x_i) / (x_max − x_min)             cost
-```
+- **Knowledge tree** (`/learn`) — a branching explanation built from the real
+  computation profile. Identity, orbit, physical properties, accessibility,
+  analysis and research evidence. Each branch reaches the definition, formula,
+  value, unit, status and source.
+- **Glossary** (`/glossary`) — 39 documented terms with plain meaning,
+  technical definition, formula and source.
+- **Unified search** (`/search`) — asteroids, concepts, calculations,
+  experiments and pages, with real destinations.
+- **Contextual explanations** — select a technical term to open its meaning in
+  place.
 
-Composite score:
+### Research
 
-```
-S_i = Σ_j w_j z_ij        w_j ≥ 0,   Σ_j w_j = 1
-```
+- **Research studio** (`/research-studio`) — nine documented calculations,
+  per-asteroid computation profiles, batch computation, append-only provenance,
+  research snapshots, checksum reproduction and manuscript generation with
+  claim verification.
+- **Experiments E1–E6** — accessibility constraints, weight sensitivity, Monte
+  Carlo robustness, Pareto trade-offs, population sensitivity and alternative
+  ranking methods. Each reports its real status; E5 is unavailable with one
+  active dataset and says so.
+- **Decision tools** — mission profile lab, trade-offs and Pareto, robustness
+  lab, candidate comparison and scenario workspace.
+- **Download centre** (`/downloads`) — catalogue CSV, calculation registry,
+  methodology, snapshot JSON, manuscript exports (MD, DOCX, PDF, JSON),
+  citations and an API reference.
+- **Data and audit** — dataset provenance, validation and source health.
 
-Diameter:
+### KHAGOLANVESH Intelligence
 
-```
-D = 1329 / √p_V · 10^(−H/5)      [km]
-σ_D ≈ sqrt( (0.4605·D·σ_H)² + (D·σ_p / 2p)² )
-```
+`/intelligence` is a grounded scientific guide. It answers from the live
+catalogue, the computation profile, the calculation registry and the experiment
+registry. Every answer lists the records it used and links to them. It offers
+three modes: Simple, Scientific and Research.
 
-The **orbit condition code is not part of the primary model**. It measures orbit-fit quality, not
-navigation risk, spacecraft targeting error or mission success probability. It is available only in
-the explicitly exploratory four-criterion profile, and its limitations are shown in the interface.
+This assistant is **deterministic and evidence-linked**. It does not use a
+generative language model, so it cannot invent a value, a citation or an
+experiment result. When it cannot answer, it says so. See
+`docs/KHAGOLANVESH_INTELLIGENCE.md` for the contract and its limits.
 
-See `docs/methodology.md` for derivations, assumptions and worked examples.
+### Visual system
+
+Exactly **100 complete themes** in 20 documented families with five light
+models each. Every theme defines surfaces, text hierarchy, accents, semantic
+colours, chart palette, typography, radius and depth. A fresh session receives
+the next theme in a fair rotation that skips the last 12. A saved preference
+overrides automatic selection. The gallery is at `/themes`.
 
 ---
 
-## 5. Current verified datasets
+## Scientific method and integrity
 
-Both snapshots were produced by the included acquisition script against the live JPL APIs and are
-retained immutably.
+```
+SOURCE DATA → VALIDATED INPUTS → CALCULATIONS → EXPERIMENTS
+→ VERIFIED RESULTS → WEBSITE, EXPORT AND MANUSCRIPT
+```
 
-| | Focused snapshot | Broad snapshot (latest) |
-|---|---|---|
-| NHATS query | `dv=6, dur=360` | `dv=12, dur=450` |
-| Stay / launch window | `8` / `2020-2045` | `8` / `2020-2045` |
-| NHATS records | 629 | **7,234** |
-| SBDB NEO records | 43,201 | 43,202 |
-| Matched | 629 (100%) | 7,234 (100%) |
-| Eligible (three-criterion model) | 628 | 7,228 |
-| Excluded for missing criteria | 1 | 6 |
-| Pareto frontier (balanced) | 28 | 68 |
-| Checksum | `38702b…e7e4` | `b75ea6…aca5` |
+- One computation engine serves the website, the exports and the paper.
+- Every derived value records its inputs, formula, units, assumptions, version
+  and validation status.
+- The website and the manuscript read the same snapshot records.
+- No value is manufactured when an input is missing. The interface shows
+  *not available*, *insufficient inputs* or *not applicable*.
+- Delta-v and mission duration are trajectory-specific NHATS values. They are
+  never inferred from orbital elements.
+- Monte Carlo frequencies describe preference sensitivity, not physical
+  probability.
+- A composite score is a screening result. It does not establish mission
+  feasibility or mission success.
 
-Broader query: `dv=12, dur=450, stay=8, launch=2020-2045`. The NHATS API caps `dv` at 12 km/s and
-`dur` at 450 days, so this is the widest population obtainable through that interface.
+### Documented calculations
 
-Published SBDB diameters: 70 in the broad snapshot (7,157 interval midpoints and one H+albedo
-estimate are not published values); 626 of 629 in the focused snapshot are NHATS interval midpoints.
-The low number of published diameters is a genuine property of this population and is reported
-prominently in the data-audit and methodology workspaces.
+| Calculation | Formula |
+|---|---|
+| Perihelion distance | `q = a (1 - e)` |
+| Aphelion distance | `Q = a (1 + e)` |
+| Orbital period | `T = 2π√(a³/μ☉)`, μ☉ = 2.959122082855911e-4 AU³/day² |
+| Mean motion | `n = 360 / T` |
+| Specific orbital energy | `ε = -μ / (2a)` |
+| Diameter from H and albedo | `D = 1329 / √pV × 10^(-H/5)` |
+| Weighted score | `S_i = Σ_j w_j z_ij` |
+| Spearman rank correlation | `ρ = corr(rank(x), rank(y))` |
+| Top-k overlap | `|A_k ∩ B_k| / k` |
 
-### What changes when the query broadens
+Full registry: `GET /api/compute/registry`.
 
-The in-app **Snapshot delta** panel (Data & audit) compares any two snapshots under the current
-criteria, weights and normalisation. Comparing the 629-object snapshot with the 7,234-object snapshot
-at weights 0.40/0.30/0.30 gives:
+---
 
-- population 628 → 7,228 ranked, 6,600 new objects, no object removed;
-- Pareto frontier 28 → 68, of which 18 were already efficient;
-- Spearman ρ = 0.820 and Kendall τ-b = 0.697 on the 628 shared objects (common re-normalisation);
-- Top-10 overlap 40%; 115 shared objects move more than 100 places;
-- **457 of 628 shared objects have different criterion values**, because the wider duration cap
-  admits lower-delta-v / longer-duration opportunities that NHATS now reports as the object's best;
-- on the 171 value-stable objects the rank correlation is ρ = 0.993, confirming that most movement
-  is opportunity re-selection rather than noise in the scoring model.
+## Architecture
 
-This is why the comparison reports both the shared population and the value-stable subset. A broader
-query is a different decision problem, not merely a larger sample.
+- **Backend** — FastAPI, SQLAlchemy, SQLite (local) or PostgreSQL (deployed),
+  NumPy/SciPy for computation, python-docx and ReportLab for documents.
+- **Frontend** — React 18, TypeScript, Vite, Tailwind CSS, React Router,
+  TanStack Query, custom SVG charts.
+- **Data** — NASA/JPL SBDB Query API and NASA/JPL NHATS. No synthetic
+  production data.
+- **Research records** — append-only calculation records and immutable research
+  snapshots with SHA-256 checksums.
 
-Reproduce both snapshots with:
+Key paths:
+
+```
+backend/app/services/     calculations, provenance, research_data, paper, knowledge, intelligence
+backend/app/api/          catalog, data, analysis, research, knowledge, intelligence, exports
+frontend/src/pages/       Home, Catalog, Orbits, Learn, ResearchStudio, Intelligence, Downloads
+frontend/src/theme/       100-theme registry and manager
+docs/                     methodology, architecture, reports
+```
+
+---
+
+## Install and run
 
 ```bash
-python scripts/acquire_data.py --dv 6  --dur 360 --stay 8 --launch 2020-2045
-python scripts/acquire_data.py --dv 12 --dur 450 --stay 8 --launch 2020-2045
+python3 -m venv .venv_research
+.venv_research/bin/pip install -r backend/requirements.txt
+
+cd frontend && npm ci && npm run build && cd ..
+
+PYTHONPATH=backend ASTRADECISION_DATA_DIR=data \
+  .venv_research/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 3000
 ```
 
----
+The built single-page application is served by the backend. The environment
+variable name remains `ASTRADECISION_DATA_DIR` for deployment compatibility.
 
-## 6. Installation
-
-Requirements: Python 3.12+, Node 20+.
+### Tests
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r backend/requirements.txt
-
-cd frontend
-npm install
+cd backend && ../.venv_research/bin/python -m pytest -q
+cd frontend && npx tsc -p tsconfig.json --noEmit && npm run build
 ```
 
-Configuration is optional; defaults work. Copy `.env.example` to `.env` to override data directory,
-database URL, HTTP timeouts/retries, CORS origins and API settings.
+Current result: see `docs/KHAGOLANVESH_STATUS.md`.
+
+### Deployment
+
+`render.yaml` and `Dockerfile` define the Render service. The repository name
+and deployed host remain `astradecision` for link stability; the product name
+is KHAGOLANVESH.
 
 ---
 
-## 7. Running
+## API
 
-Backend (port 8000):
+Interactive OpenAPI documentation is available at `/api/docs`. A short
+reference is in `docs/API_DOCUMENTATION.md` and on `/downloads`.
 
-```bash
-source .venv/bin/activate
-cd backend
-uvicorn app.main:app --reload --port 8000
-```
-
-Frontend (port 3000, proxies `/api` to the backend):
-
-```bash
-cd frontend
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
-First run: open **Pipeline control** and acquire a snapshot (or run
-`python scripts/acquire_data.py`). Until a snapshot exists, every analytical workspace shows a
-designed empty state rather than invented data.
-
-API documentation: `http://localhost:8000/docs`.
+Main groups: `/api/catalog`, `/api/data`, `/api/analysis`, `/api/compute`,
+`/api/knowledge`, `/api/intelligence`, `/api/research`, `/api/exports`.
 
 ---
 
-## 8. Tests
+## Scientific limitations
 
-```bash
-cd backend && python -m pytest -q          # 106 tests
-cd frontend && npm test                    # tracker and weight helper tests (20 tests)
-cd frontend && npm run build               # TypeScript + production bundle
-```
-
-The backend suite covers normalisation, cost inversion, constant columns, weights, scoring, ties,
-Pareto dominance, Spearman/Kendall against reference values (including SciPy), Dirichlet sampling,
-Monte Carlo frequencies and reproducibility, diameter estimation and uncertainty propagation,
-unit conversion, matching, deduplication, missing-data handling, API validation, export generation,
-Monte Carlo reproducibility over HTTP, snapshot comparison against the live broad snapshot, and
-profile CRUD.
-
-Known gap: full browser end-to-end automation is not included in this repository. A manual workflow
-checklist is provided in `docs/reproducibility.md`.
+- The current deployment can hold one active NHATS dataset. E5 needs two and
+  reports itself unavailable.
+- Estimated diameters are not measurements. The record states whether a
+  diameter is published, calculated or estimated.
+- Rotation period, spectral class and composition are only shown when the
+  source provides them. The catalogue does not yet ingest all of them.
+- The free Render instance has ephemeral storage. A restart can clear the
+  database until the pipeline runs again.
+- The journal PDF uses a plain layout and does not embed figures.
+- Monte Carlo output is preference sensitivity, not impact or mission risk.
 
 ---
 
-## 9. Reproducibility
+## Repository and naming
 
-A result is reproducible from:
-
-- the dataset snapshot UID and checksum;
-- the raw payload files and request manifest;
-- filters, active criteria and criterion definitions;
-- normalisation method;
-- weight vector;
-- simulation count, Dirichlet parameters and random seed;
-- software (`1.0.0`) and model (`mcda-1.0.0`) versions;
-- the analysis input digest.
-
-All of these are stored in the database with each `AnalysisRun` and can be downloaded as a
-reproducibility bundle. See `docs/reproducibility.md`.
+The product name is KHAGOLANVESH. The GitHub repository and deployed host keep
+the `astradecision` identifier so existing links, deployments and integrations
+do not break. A repository rename is not part of this change.
 
 ---
 
-## 10. Limitations
+## Documentation
 
-- NHATS accessibility is conditioned on the recorded query constraints, not a global trajectory search.
-- This platform performs no trajectory propagation; all delta-v, duration, C3 and launch values are JPL's.
-- Mission profiles are decision aids. Weighted-sum scoring assumes additive preference independence.
-- Diameter is a coarse proxy for scientific potential, and most small NHATS objects lack published diameters.
-- OCC is an orbit-fit quality indicator, not a mission risk metric; it is exploratory only.
-- Monte Carlo frequencies describe preference sensitivity, not physical mission probability.
-- PDF report rendering is not enabled; Markdown, CSV, JSON, ZIP and SVG chart export are supported.
+- `docs/PHASE_V_INFORMATION_ARCHITECTURE.md` — entry layer and three levels
+- `docs/PHASE_V_KNOWLEDGE_SYSTEM.md` — tree and concept registry
+- `docs/PHASE_V_THEME_SYSTEM.md` — 100-theme system
+- `docs/KHAGOLANVESH_INTELLIGENCE.md` — assistant contract and limits
+- `docs/KHAGOLANVESH_STATUS.md` — implemented, partial and missing capabilities
+- `docs/SCIENTIFIC_METHODOLOGY.md`, `docs/CALCULATION_REGISTRY.md`
+- `docs/PHASE_IV_*`, `docs/PHASE_V_*` — research engine and QA reports
 
-Full discussion: `docs/limitations.md`.
+## Acknowledgements
 
----
+NASA/JPL CNEOS for NHATS and SBDB, the Small-Body Database documentation, and
+the open-source Python and JavaScript communities. The platform is an
+independent research tool; it is not affiliated with or endorsed by NASA.
 
-## 11. Deployment
-
-The repository ships a single-container build that compiles the frontend and serves it from the
-FastAPI app, so one service provides both the UI and `/api` on the same origin:
-
-```bash
-docker build -t astradecision .
-docker run -p 8000:8000 -v astradecision-data:/data astradecision
-```
-
-Open <http://localhost:8000>. The mounted volume holds raw payloads, snapshots and the SQLite
-database. Set `ASTRADECISION_AUTO_ACQUIRE=1` on a fresh instance to queue the first NASA/JPL
-acquisition automatically when no completed snapshot exists. Without the container, build the
-frontend (`cd frontend && npm run build`) and point `ASTRADECISION_STATIC_DIR` at `frontend/dist`
-to have the API serve it.
-
-### Render
-
-`render.yaml` describes the same container as a Render web service with a 1 GB persistent disk
-mounted at `/data`, and enables automatic first-run acquisition. Persistent disks require a paid
-instance type; for a temporary demo, remove the `disk` block and set `plan: free` (data then resets
-on every deploy). Add `NASA_API_KEY` as a secret for the live tracker, and `ASTRADECISION_CORS_ORIGINS`
-only if a browser app on another origin calls the API directly.
-
-For multi-container/local orchestration, `docker-compose.yml` runs the FastAPI backend and an nginx
-static frontend. Set `ASTRADECISION_DATA_DIR` to a persistent volume so snapshots survive restarts.
-The SQLite database is suitable for single-node research use; set `DATABASE_URL` to a PostgreSQL URL
-for multi-user deployment.
-
----
-
-## 12. Citation guidance
-
-If you use this platform or its outputs, cite:
-
-1. NASA/JPL CNEOS **NHATS API** (v1.3) and the Accessible NEAs dataset.
-2. NASA/JPL **Small-Body Database** and its query API.
-3. This software: *ASTRADECISION: Near-Earth Asteroid Mission Intelligence and Multi-Criteria
-   Research Explorer*, version 1.0.0, model `mcda-1.0.0`.
-4. The specific dataset snapshot UID and analysis run UIDs used, as recorded in the audit workspace.
-
-Do not cite simulated Monte Carlo frequencies as mission probabilities.
-
----
-
-## 13. Licence
-
-MIT — see `LICENSE`. Upstream data remain subject to NASA/JPL terms.
+**KHAGOLANVESH — explore the cosmos, understand the science.**

@@ -8,9 +8,17 @@ from app.models.entities import (  # noqa: F401
     PipelineJob,
     Snapshot,
 )
+from app.models.research import (  # noqa: F401
+    CalculationRecord,
+    PaperDocument,
+    ResearchSnapshot,
+)
 from app.models.scenario import Scenario  # noqa: F401
 
 __all__ = [
+    "CalculationRecord",
+    "PaperDocument",
+    "ResearchSnapshot",
     "AnalysisRun",
     "Asteroid",
     "CatalogSnapshot",

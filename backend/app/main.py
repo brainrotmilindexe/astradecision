@@ -19,6 +19,7 @@ from app.api import (
     routes_pipeline,
     routes_profiles,
     routes_reports,
+    routes_research,
     routes_scenarios,
     routes_tracker,
 )
@@ -95,6 +96,7 @@ for router in (
     routes_exports.router,
     routes_scenarios.router,
     routes_reports.router,
+    routes_research.router,
     routes_tracker.router,
 ):
     app.include_router(router, prefix="/api")

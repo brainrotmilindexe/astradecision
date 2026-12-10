@@ -15,6 +15,7 @@ import DataAudit from "./pages/DataAudit";
 import Methodology from "./pages/Methodology";
 import Compare from "./pages/Compare";
 import Research from "./pages/Research";
+import ResearchStudio from "./pages/ResearchStudio";
 import Pipeline from "./pages/Pipeline";
 import Tracker from "./pages/Tracker";
 
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/methodology" element={<Methodology />} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/research" element={<Research />} />
+        <Route path="/research-studio" element={<ResearchStudio />} />
         <Route path="/pipeline" element={<Pipeline />} />
         <Route path="*" element={<Navigate to="/overview" replace />} />
       </Route>

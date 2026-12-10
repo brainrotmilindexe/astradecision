@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
+  Atom,
   BookOpen,
   Columns3,
   Compass,
@@ -57,6 +58,7 @@ const NAV = [
     items: [
       { to: "/data-audit", label: "Data & audit", icon: DatabaseZap, blurb: "Provenance" },
       { to: "/methodology", label: "Methodology", icon: BookOpen, blurb: "Equations & limits" },
+      { to: "/research-studio", label: "Research studio", icon: Atom, blurb: "Compute, snapshot, publish" },
       { to: "/research", label: "Research & export", icon: FileText, blurb: "Reports & files" },
     ],
   },

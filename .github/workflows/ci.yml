@@ -21,7 +21,6 @@ jobs:
     timeout-minutes: 20
     env:
       ASTRADECISION_AUTO_ACQUIRE: "0"
-      ASTRADECISION_DATA_DIR: ${{ runner.temp }}/khagolanvesh-data
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,7 +37,7 @@ jobs:
         run: python -m pytest -q
 
   frontend:
-    name: Frontend type check, tests and build
+    name: Frontend checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:

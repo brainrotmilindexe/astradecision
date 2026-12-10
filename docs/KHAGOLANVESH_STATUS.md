@@ -58,7 +58,8 @@ implemented and tested from what is partial, blocked or not built.
 
 ## Not implemented
 
-- Repository or host rename. Links and deployments keep `astradecision`.
+- Repository rename was completed in Phase VIII. The live host keeps
+  `astradecision.onrender.com` so existing links continue to work.
 - DOI minting and journal submission.
 - Multi-user accounts, roles and private investigation sharing.
 - Automatic ingestion of rotation periods, spectral classes and composition.

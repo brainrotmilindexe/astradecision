@@ -13,7 +13,7 @@ multi-criteria mission analysis, grounded explanation and reproducible research.
 [Documentation](docs/README.md) ·
 [API reference](docs/API_DOCUMENTATION.md) ·
 [Final quality audit](KHAGOLANVESH_FINAL_QUALITY_AUDIT.md) ·
-[Report an issue](https://github.com/brainrotmilindexe/astradecision/issues)
+[Report an issue](https://github.com/brainrotmilindexe/khagolanvesh/issues)
 
 ![KHAGOLANVESH home page](docs/screenshots/01-overview-solar-observatory.jpg)
 
@@ -77,9 +77,11 @@ The brand form is not claimed to be a classical Sanskrit compound.
 4. A result is reproducible from a recorded snapshot, configuration and seed.
 5. The limits of the data are explained as clearly as the results.
 
-> **Repository and host name.** The GitHub repository and deployed host keep the
-> identifier `astradecision` for link and deployment stability. The product name
-> is KHAGOLANVESH. See [Repository and naming](docs/README.md#repository-and-naming).
+> **Repository and host name.** The GitHub repository is now
+> `brainrotmilindexe/khagolanvesh`. The deployed host keeps
+> `astradecision.onrender.com` so existing links continue to work. The old
+> repository URL redirects to the new one. See
+> [Repository and naming](docs/README.md#repository-and-naming).
 
 ---
 

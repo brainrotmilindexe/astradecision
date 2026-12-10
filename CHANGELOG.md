@@ -6,6 +6,13 @@ the research data.
 
 ## [1.0.0] — 2026-12-10
 
+### Phase VIII — official repository rename
+
+- Renamed the repository to `brainrotmilindexe/khagolanvesh`.
+- Preserved history, branches, the `v1.0.0` tag and release.
+- Updated repository links in the README, citation and issue templates.
+- Kept the deployed host and environment prefix for continuity.
+
 ### Phase VII — repository transformation and professional release
 
 - Rewrote the README as the main project introduction, with live screenshots,

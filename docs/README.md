@@ -80,13 +80,14 @@ test count or a limitation that has since changed, the current source is
 
 ## Repository and naming
 
-The product is KHAGOLANVESH. The repository, Python package, Docker service and
-deployed host keep the identifier `astradecision` so existing links and the
-Render integration continue to work. Environment variables accept both
-`ASTRADECISION_*` and `KHAGOLANVESH_*`, with the legacy name taking priority.
+The product is KHAGOLANVESH. The repository was renamed from
+`astradecision` to `khagolanvesh` in Phase VIII. GitHub redirects the old
+repository URL to the new one.
 
-A repository rename is a separate decision. It must be authorised before it is
-performed because it changes the canonical URL and the deployment connection.
+The deployed host, Docker service, database file and environment prefix keep
+the identifier `astradecision` so the live site and existing configuration
+continue to work. Environment variables accept both `ASTRADECISION_*` and
+`KHAGOLANVESH_*`, with the legacy name taking priority.
 
 ## Documentation rules
 

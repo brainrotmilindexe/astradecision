@@ -1,7 +1,7 @@
 # Phase VII — repository transformation report
 
 Date: 2026-12-10
-Repository: `brainrotmilindexe/astradecision`
+Repository: `brainrotmilindexe/astradecision` (renamed to `khagolanvesh` in Phase VIII)
 Product: KHAGOLANVESH (खगोलान्वेष)
 
 ## 1. Audit

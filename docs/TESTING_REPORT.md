@@ -8,7 +8,7 @@ report is projected or assumed.
 ### Backend — `cd backend && python -m pytest -q`
 
 ```
-144 passed, 1 warning in 28.15s
+232 passed in 73.25s
 ```
 
 Breakdown:
@@ -134,3 +134,11 @@ status and by the bundle contents, not by a browser session).
   the failure path is covered by unit tests of the validation layer only.
 - The Render deployment was not exercised by an automated test suite; it was
   checked with the manual HTTP requests listed above.
+
+## Phase VII update
+
+The current backend suite records **232 passed** (Phase VI audit, re-run
+during Phase VII). The 144-test figure earlier in this report is kept as
+history. The frontend checks remain 20 unit tests, a clean type check and
+a successful production build. Phase VI also loaded all 25 routes, all
+100 themes and the audited mobile layouts in a real browser.

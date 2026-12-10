@@ -71,3 +71,17 @@ implemented and tested from what is partial, blocked or not built.
 See `docs/PHASE_V_REGRESSION_REPORT.md` and the final run recorded in the
 delivery message. No claim is made that every route, every theme and every
 scientific record was tested. The scope above is the tested scope.
+
+## Current test status (Phase VII)
+
+- Backend: **232 passed**, 0 failed, 0 skipped.
+- Frontend: 20 unit tests passed; type check clean; production build
+  succeeds.
+- Browser: 25/25 routes loaded with an H1 and no console errors; 100/100
+  themes applied; minimum body-text contrast 10.31:1; no horizontal
+  overflow on audited mobile routes.
+- Scientific: orbital values, ranking arithmetic, Pareto, Monte Carlo and
+  snapshot checksum were independently reproduced.
+
+The capability rows above remain the tested scope. Production currently
+has no NHATS population.

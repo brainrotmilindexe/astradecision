@@ -86,3 +86,10 @@ curl -s -o /dev/null -w "%{http_code}\n" https://<host>/catalog
 - The Render free plan sleeps when idle; the first request after a quiet period
   pays a cold start of roughly 30–60 s. This is a plan property, not an
   application property.
+
+## Phase VII update
+
+Every environment variable also accepts a `KHAGOLANVESH_` prefix, for
+example `KHAGOLANVESH_DATA_DIR`. The legacy `ASTRADECISION_*` name wins
+when both are set, so the existing Render settings need no change.
+`ASTRADECISION_HTTP_RETRIES` defaults to 4.

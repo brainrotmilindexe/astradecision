@@ -55,3 +55,13 @@
 - Physical characterisation (spectral type, rotation, composition) beyond the
   fields SBDB publishes.
 - Any claim that a catalogue object is a viable mission target.
+
+## Phase VII update (2026-12-10)
+
+- Browser checks covered all 25 routes, 100 themes, contrast and mobile
+  overflow. They are still not a committed Playwright suite; items 15 and
+  16 above are read with that qualification.
+- The public instance serves the full 43,552-object catalogue but no NHATS
+  population. Mission workspaces need an acquisition.
+- SQLite is ephemeral when the host has no persistent disk. Set
+  `DATABASE_URL` to keep research records across replacement.

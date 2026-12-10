@@ -13,11 +13,13 @@ import {
   LayoutDashboard,
   Menu,
   Orbit,
+  Palette,
   Radar,
   ScatterChart,
   Search,
   SlidersHorizontal,
   TerminalSquare,
+  TreePine,
   X,
 } from "lucide-react";
 import clsx from "clsx";
@@ -27,6 +29,15 @@ import { ThemeSelector } from "./ThemeSelector";
 import { ErrorBoundary } from "./ErrorBoundary";
 
 const NAV = [
+  {
+    group: "Start here",
+    items: [
+      { to: "/", label: "Home", icon: LayoutDashboard, blurb: "What this is, where to begin" },
+      { to: "/learn", label: "Knowledge tree", icon: TreePine, blurb: "Branch to the science" },
+      { to: "/search", label: "Search", icon: Search, blurb: "Everything, one query" },
+      { to: "/themes", label: "Theme gallery", icon: Palette, blurb: "All 100 visual themes" },
+    ],
+  },
   {
     group: "Near-Earth objects",
     items: [
@@ -95,18 +106,23 @@ function Logo() {
 }
 
 export function Shell() {
-  const { status, compareIds, theme, themeMode, setTheme, resumeAutoRotation } = useApp();
+  const {
+    status, compareIds, theme, themeMode, setTheme, resumeAutoRotation, cycleTheme, randomTheme,
+  } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
 
   const flat = NAV.flatMap((group) => group.items.map((item) => ({ ...item, group: group.group })));
-  const current = flat.find((item) => location.pathname.startsWith(item.to));
+  const current = location.pathname === "/"
+    ? flat.find((item) => item.to === "/")
+    : flat.find((item) => item.to !== "/" && location.pathname.startsWith(item.to));
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();
-    navigate(`/asteroids?search=${encodeURIComponent(search)}`);
+    const value = search.trim();
+    if (value) navigate(`/search?q=${encodeURIComponent(value)}`);
   };
 
   const snapshotHealthy = status?.has_data && !status.stale;
@@ -226,9 +242,9 @@ export function Shell() {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search designation…"
+              placeholder="Search anything…"
               className="input !w-56 !py-1.5 !pl-8 text-xs"
-              aria-label="Search asteroid designations"
+              aria-label="Search asteroids, concepts and experiments"
             />
           </form>
 
@@ -247,7 +263,14 @@ export function Shell() {
             <span className="metric">{compareIds.length}</span>
           </NavLink>
 
-          <ThemeSelector theme={theme} mode={themeMode} onSelect={setTheme} onResume={resumeAutoRotation} />
+          <ThemeSelector
+            theme={theme}
+            mode={themeMode}
+            onSelect={setTheme}
+            onResume={resumeAutoRotation}
+            onCycle={cycleTheme}
+            onRandom={randomTheme}
+          />
         </header>
 
         <main className="engraved-field mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 md:py-6">

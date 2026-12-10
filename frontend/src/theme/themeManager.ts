@@ -3,20 +3,26 @@
  *  Rotation rules
  *  --------------
  *  * A browser tab session keeps the theme it was given (sessionStorage).
- *  * A genuinely new tab session takes the next theme in a fixed sequence and
- *    advances the shared counter (localStorage).
- *  * Manual selection only affects the current session and never advances the
- *    counter, so resuming automatic rotation continues where it left off.
+ *  * A genuinely new tab session takes the next theme from the 100-theme
+ *    library and advances the shared counter (localStorage).
+ *  * The recent list (12 themes) is skipped, so users do not see the same
+ *    design twice in a row. This is a deterministic fair rotation, not random.
+ *  * Manual selection is saved as the user's preference and is respected until
+ *    the user resumes automatic selection.
  *  * Theme assignment happens under the Web Locks API when available so two
  *    tabs opening at once cannot take the same slot.
  *
  *  Every storage access is guarded: private mode, a full quota or disabled
- *  storage falls back to Solar Observatory instead of breaking the UI.
+ *  storage falls back to a valid theme instead of breaking the UI.
  */
 import {
   DEFAULT_THEME,
+  THEMES,
+  THEMES_BY_ID,
   THEME_ORDER,
   isThemeId,
+  themeStyle,
+  type ThemeDefinition,
   type ThemeId,
 } from "./themes";
 
@@ -24,7 +30,9 @@ const ACTIVE_KEY = "astradecision:theme:active"; // sessionStorage
 const NEXT_INDEX_KEY = "astradecision:theme:next"; // localStorage
 const MODE_KEY = "astradecision:theme:mode"; // localStorage: auto | manual
 const MANUAL_KEY = "astradecision:theme:manual"; // localStorage
+const RECENT_KEY = "astradecision:theme:recent"; // localStorage
 const LOCK_NAME = "astradecision-theme-rotation";
+const RECENT_LIMIT = 12;
 
 export type ThemeMode = "auto" | "manual";
 
@@ -73,14 +81,42 @@ function localStore(): Storage | undefined {
   }
 }
 
+function readRecent(): ThemeId[] {
+  const raw = safeGet(localStore(), RECENT_KEY);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isThemeId).slice(-RECENT_LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberRecent(theme: ThemeId): void {
+  const recent = readRecent().filter((id) => id !== theme);
+  recent.push(theme);
+  safeSet(localStore(), RECENT_KEY, JSON.stringify(recent.slice(-RECENT_LIMIT)));
+}
+
+export function getRecentThemes(): ThemeId[] {
+  return readRecent();
+}
+
 /** Apply a theme to the document. The only place that touches the DOM theme. */
 export function applyTheme(theme: ThemeId): void {
   if (typeof document === "undefined") return;
+  const definition = THEMES_BY_ID[theme] ?? THEMES_BY_ID[DEFAULT_THEME];
   const root = document.documentElement;
-  root.dataset.theme = theme;
-  // The palettes are dark surfaces; the class keeps native controls dark too.
-  root.classList.add("dark");
-  root.style.colorScheme = "dark";
+  for (const [name, value] of Object.entries(themeStyle(definition))) {
+    root.style.setProperty(name, value);
+  }
+  root.dataset.theme = definition.id;
+  root.classList.toggle("dark", definition.mode === "dark");
+  root.style.colorScheme = definition.mode;
+}
+
+export function getThemeDefinition(theme: ThemeId): ThemeDefinition {
+  return THEMES_BY_ID[theme] ?? THEMES[0];
 }
 
 export function getActiveTheme(): ThemeId {
@@ -110,12 +146,19 @@ function writeSessionTheme(theme: ThemeId): void {
   safeSet(sessionStore(), ACTIVE_KEY, theme);
 }
 
-/** Take the next theme and advance the shared rotation counter. */
+/** Advance to the next theme that is neither current nor recently used. */
 function takeNextTheme(): ThemeId {
-  const index = readIndex();
-  const theme = THEME_ORDER[index] ?? DEFAULT_THEME;
+  const recent = readRecent();
+  let index = readIndex();
+  let theme = THEME_ORDER[index] ?? DEFAULT_THEME;
+  for (let attempt = 0; attempt < THEME_ORDER.length; attempt += 1) {
+    if (!recent.includes(theme)) break;
+    index = (index + 1) % THEME_ORDER.length;
+    theme = THEME_ORDER[index];
+  }
   safeSet(localStore(), NEXT_INDEX_KEY, String((index + 1) % THEME_ORDER.length));
   writeSessionTheme(theme);
+  rememberRecent(theme);
   applyTheme(theme);
   return theme;
 }
@@ -172,18 +215,41 @@ export async function initTheme(): Promise<ThemeId> {
   });
 }
 
-/** Manual selection: applies now, for this session, without touching rotation. */
+/** Manual selection: applies now and is saved as the user's preference. */
 export function selectTheme(theme: ThemeId): ThemeState {
+  if (!isThemeId(theme)) return { theme: getActiveTheme(), mode: getThemeMode() };
   applyTheme(theme);
   writeSessionTheme(theme);
   safeSet(localStore(), MODE_KEY, "manual");
   safeSet(localStore(), MANUAL_KEY, theme);
+  rememberRecent(theme);
+  // Automatic rotation resumes after the chosen theme, not on top of it.
+  const index = THEME_ORDER.indexOf(theme);
+  if (index >= 0) safeSet(localStore(), NEXT_INDEX_KEY, String((index + 1) % THEME_ORDER.length));
   return { theme, mode: "manual" };
 }
 
+/** Step through the library by one theme. Used by the header and gallery. */
+export function cycleTheme(direction: 1 | -1): ThemeState {
+  const current = getActiveTheme();
+  const index = Math.max(0, THEME_ORDER.indexOf(current));
+  const next = THEME_ORDER[(index + direction + THEME_ORDER.length) % THEME_ORDER.length];
+  return selectTheme(next);
+}
+
+/** Choose a theme that is not current and not recently used when possible. */
+export function randomTheme(): ThemeState {
+  const current = getActiveTheme();
+  const recent = new Set(readRecent());
+  const pool = THEMES.filter((theme) => theme.id !== current && !recent.has(theme.id));
+  const source = pool.length > 0 ? pool : THEMES.filter((theme) => theme.id !== current);
+  const choice = source[Math.floor(Math.random() * source.length)] ?? THEMES[0];
+  return selectTheme(choice.id);
+}
+
 /**
- * Resume automatic rotation. The current session keeps its palette; the next
- * new session continues the fixed sequence from the stored counter.
+ * Resume automatic rotation for fresh sessions. The current session keeps its
+ * palette; the next new session continues the fair sequence.
  */
 export function resumeAutomaticRotation(): ThemeState {
   const theme = getActiveTheme();

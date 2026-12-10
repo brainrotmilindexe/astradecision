@@ -18,13 +18,20 @@ import Research from "./pages/Research";
 import ResearchStudio from "./pages/ResearchStudio";
 import Pipeline from "./pages/Pipeline";
 import Tracker from "./pages/Tracker";
+import Home from "./pages/Home";
+import Learn from "./pages/Learn";
+import SearchPage from "./pages/SearchPage";
+import Themes from "./pages/Themes";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<Navigate to="/overview" replace />} />
+        <Route index element={<Home />} />
         <Route path="/overview" element={<Overview />} />
+        <Route path="/learn" element={<Learn />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/themes" element={<Themes />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:id" element={<CatalogObject />} />
         <Route path="/explore" element={<Explore />} />
@@ -42,7 +49,7 @@ export default function App() {
         <Route path="/research" element={<Research />} />
         <Route path="/research-studio" element={<ResearchStudio />} />
         <Route path="/pipeline" element={<Pipeline />} />
-        <Route path="*" element={<Navigate to="/overview" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   );

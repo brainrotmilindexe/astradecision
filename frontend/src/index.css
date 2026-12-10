@@ -662,3 +662,30 @@ input[type="range"]::-moz-range-thumb {
   border: 3px solid var(--accent);
   cursor: pointer;
 }
+
+/* ---------------------------------------------------------------------------
+   Phase V: theme-controlled typography and depth
+   ---------------------------------------------------------------------------
+   The theme registry writes these tokens. Fallbacks keep the original identity
+   if a token is ever missing, so a broken theme can never remove the type.
+--------------------------------------------------------------------------- */
+
+body {
+  font-family: var(--font-body, Inter, system-ui, -apple-system, sans-serif);
+}
+
+.font-display {
+  font-family: var(--font-display, "Space Grotesk", system-ui, sans-serif);
+}
+
+.metric,
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+}
+
+.theme-card {
+  border-radius: var(--radius, 10px);
+}

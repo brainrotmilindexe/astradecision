@@ -12,7 +12,9 @@ import { api, type DataStatus } from "../lib/api";
 import { normalizeWeights, redistributeWeights } from "../lib/weights";
 import type { ThemeId } from "../theme/themes";
 import {
+  cycleTheme,
   getThemeState,
+  randomTheme,
   resumeAutomaticRotation,
   selectTheme,
   type ThemeMode,
@@ -33,6 +35,8 @@ interface AppState {
   theme: ThemeId;
   themeMode: ThemeMode;
   setTheme: (id: ThemeId) => void;
+  cycleTheme: (direction: 1 | -1) => void;
+  randomTheme: () => void;
   resumeAutoRotation: () => void;
   config: Config;
   setPreset: (preset: DataStatus["presets"][number]) => void;
@@ -167,6 +171,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       theme: themeState.theme,
       themeMode: themeState.mode,
       setTheme: (id: ThemeId) => setThemeState(selectTheme(id)),
+      cycleTheme: (direction: 1 | -1) => setThemeState(cycleTheme(direction)),
+      randomTheme: () => setThemeState(randomTheme()),
       resumeAutoRotation: () => setThemeState(resumeAutomaticRotation()),
       config,
       setPreset,

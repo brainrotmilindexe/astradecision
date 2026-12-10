@@ -17,6 +17,7 @@
  */
 import {
   DEFAULT_THEME,
+  LEGACY_ALIASES,
   THEMES,
   THEMES_BY_ID,
   THEME_ORDER,
@@ -119,16 +120,26 @@ export function getThemeDefinition(theme: ThemeId): ThemeDefinition {
   return THEMES_BY_ID[theme] ?? THEMES[0];
 }
 
+/** Accept a current theme id, or migrate one of the three original palettes. */
+function resolveStoredTheme(value: string | null): ThemeId | null {
+  if (isThemeId(value)) return value;
+  if (value && LEGACY_ALIASES[value]) return LEGACY_ALIASES[value];
+  return null;
+}
+
 export function getActiveTheme(): ThemeId {
   const stored = safeGet(sessionStore(), ACTIVE_KEY);
-  if (isThemeId(stored)) return stored;
-  const manual = safeGet(localStore(), MANUAL_KEY);
-  if (isThemeId(manual)) return manual;
+  const resolved = resolveStoredTheme(stored);
+  if (resolved) return resolved;
+  const manual = resolveStoredTheme(safeGet(localStore(), MANUAL_KEY));
+  if (manual) return manual;
   return DEFAULT_THEME;
 }
 
 export function getThemeMode(): ThemeMode {
-  return safeGet(localStore(), MODE_KEY) === "manual" ? "manual" : "auto";
+  if (safeGet(localStore(), MODE_KEY) !== "manual") return "auto";
+  // A manual mode with no usable saved theme is not a preference.
+  return resolveStoredTheme(safeGet(localStore(), MANUAL_KEY)) ? "manual" : "auto";
 }
 
 export function getThemeState(): ThemeState {
@@ -182,14 +193,14 @@ async function withRotationLock<T>(task: () => T): Promise<T> {
  * caller can paint the interface with the correct palette.
  */
 export async function initTheme(): Promise<ThemeId> {
-  const assigned = safeGet(sessionStore(), ACTIVE_KEY);
-  if (isThemeId(assigned)) {
+  const assigned = resolveStoredTheme(safeGet(sessionStore(), ACTIVE_KEY));
+  if (assigned) {
     applyTheme(assigned);
     return assigned;
   }
 
-  const manual = safeGet(localStore(), MANUAL_KEY);
-  if (getThemeMode() === "manual" && isThemeId(manual)) {
+  const manual = resolveStoredTheme(safeGet(localStore(), MANUAL_KEY));
+  if (getThemeMode() === "manual" && manual) {
     writeSessionTheme(manual);
     applyTheme(manual);
     return manual;
@@ -200,13 +211,13 @@ export async function initTheme(): Promise<ThemeId> {
   applyTheme(THEME_ORDER[readIndex()] ?? DEFAULT_THEME);
 
   return withRotationLock(() => {
-    const alreadyAssigned = safeGet(sessionStore(), ACTIVE_KEY);
-    if (isThemeId(alreadyAssigned)) {
+    const alreadyAssigned = resolveStoredTheme(safeGet(sessionStore(), ACTIVE_KEY));
+    if (alreadyAssigned) {
       applyTheme(alreadyAssigned);
       return alreadyAssigned;
     }
-    const manualNow = safeGet(localStore(), MANUAL_KEY);
-    if (getThemeMode() === "manual" && isThemeId(manualNow)) {
+    const manualNow = resolveStoredTheme(safeGet(localStore(), MANUAL_KEY));
+    if (getThemeMode() === "manual" && manualNow) {
       writeSessionTheme(manualNow);
       applyTheme(manualNow);
       return manualNow;

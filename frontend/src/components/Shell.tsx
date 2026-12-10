@@ -4,8 +4,10 @@ import {
   Activity,
   BookOpen,
   Columns3,
+  Compass,
   DatabaseZap,
   FileText,
+  FlaskConical,
   Globe2,
   LayoutDashboard,
   Menu,
@@ -28,6 +30,8 @@ const NAV = [
     group: "Near-Earth objects",
     items: [
       { to: "/catalog", label: "NEO catalogue", icon: Globe2, blurb: "SBDB orbital database" },
+      { to: "/explore", label: "Relationship explorer", icon: ScatterChart, blurb: "Properties & population" },
+      { to: "/orbits", label: "Orbit workspace", icon: Compass, blurb: "Compare up to six orbits" },
     ],
   },
   {
@@ -37,6 +41,7 @@ const NAV = [
       { to: "/asteroids", label: "Asteroid explorer", icon: Orbit, blurb: "Search & inspect" },
       { to: "/tracker", label: "NEO tracker", icon: Radar, blurb: "Live close approaches" },
       { to: "/mission-lab", label: "Mission profile lab", icon: SlidersHorizontal, blurb: "Weights & scores" },
+      { to: "/scenarios", label: "Scenario workspace", icon: FlaskConical, blurb: "Save, run, report" },
     ],
   },
   {

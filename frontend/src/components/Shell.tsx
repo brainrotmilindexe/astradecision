@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -286,7 +286,15 @@ export function Shell() {
 
         <main className="engraved-field mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 md:py-6">
           <ErrorBoundary>
-            <Outlet />
+            <Suspense
+              fallback={
+                <div className="panel flex min-h-[220px] items-center justify-center !p-6" role="status">
+                  <span className="text-xs" style={{ color: "var(--muted)" }}>Loading workspace…</span>
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </main>
 

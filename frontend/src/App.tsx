@@ -1,30 +1,34 @@
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
-import Overview from "./pages/Overview";
-import Catalog from "./pages/Catalog";
-import CatalogObject from "./pages/CatalogObject";
-import Explore from "./pages/Explore";
-import Orbits from "./pages/Orbits";
-import Scenarios from "./pages/Scenarios";
-import Asteroids from "./pages/Asteroids";
-import AsteroidDetail from "./pages/AsteroidDetail";
-import MissionLab from "./pages/MissionLab";
-import TradeOffs from "./pages/TradeOffs";
-import Robustness from "./pages/Robustness";
-import DataAudit from "./pages/DataAudit";
-import Methodology from "./pages/Methodology";
-import Compare from "./pages/Compare";
-import Research from "./pages/Research";
-import ResearchStudio from "./pages/ResearchStudio";
-import Pipeline from "./pages/Pipeline";
-import Tracker from "./pages/Tracker";
 import Home from "./pages/Home";
-import Learn from "./pages/Learn";
-import SearchPage from "./pages/SearchPage";
-import Themes from "./pages/Themes";
-import Intelligence from "./pages/Intelligence";
-import Glossary from "./pages/Glossary";
-import Downloads from "./pages/Downloads";
+
+// Each workspace opens on demand so the first page does not download the
+// three.js tracker, chart library or research tools it does not use yet.
+const Overview = lazy(() => import("./pages/Overview"));
+const Catalog = lazy(() => import("./pages/Catalog"));
+const CatalogObject = lazy(() => import("./pages/CatalogObject"));
+const Explore = lazy(() => import("./pages/Explore"));
+const Orbits = lazy(() => import("./pages/Orbits"));
+const Scenarios = lazy(() => import("./pages/Scenarios"));
+const Asteroids = lazy(() => import("./pages/Asteroids"));
+const AsteroidDetail = lazy(() => import("./pages/AsteroidDetail"));
+const MissionLab = lazy(() => import("./pages/MissionLab"));
+const TradeOffs = lazy(() => import("./pages/TradeOffs"));
+const Robustness = lazy(() => import("./pages/Robustness"));
+const DataAudit = lazy(() => import("./pages/DataAudit"));
+const Methodology = lazy(() => import("./pages/Methodology"));
+const Compare = lazy(() => import("./pages/Compare"));
+const Research = lazy(() => import("./pages/Research"));
+const ResearchStudio = lazy(() => import("./pages/ResearchStudio"));
+const Pipeline = lazy(() => import("./pages/Pipeline"));
+const Tracker = lazy(() => import("./pages/Tracker"));
+const Learn = lazy(() => import("./pages/Learn"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const Themes = lazy(() => import("./pages/Themes"));
+const Intelligence = lazy(() => import("./pages/Intelligence"));
+const Glossary = lazy(() => import("./pages/Glossary"));
+const Downloads = lazy(() => import("./pages/Downloads"));
 
 export default function App() {
   return (

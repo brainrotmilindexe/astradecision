@@ -1,23 +1,80 @@
-"""Database engine, session factory and initialisation."""
+"""Database engine, session factory and initialisation.
+
+The configured database is verified once, at import time, with a short connect
+timeout. If a hosted PostgreSQL URL is configured but cannot be reached (wrong
+password, paused project, network error), the application falls back to the
+SQLite file on the persistent data volume instead of failing to start.
+
+That fallback matters for availability: FastAPI runs ``init_db`` during startup,
+and an unreachable database used to abort startup entirely, which left Render
+with no healthy instance and made every page request hang until the proxy timed
+out.
+"""
 from __future__ import annotations
 
-from collections.abc import Iterator
+import logging
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.core.config import DATABASE_URL
+from app.core.config import DATA_DIR, DATABASE_URL
+
+logger = logging.getLogger(__name__)
 
 
 class Base(DeclarativeBase):
     pass
 
 
-IS_SQLITE = DATABASE_URL.startswith("sqlite")
+SQLITE_FALLBACK_URL = f"sqlite:///{DATA_DIR / 'astradecision.db'}"
+# Keep startup bounded: a wrong password or a paused database must not hold the
+# container for minutes while the platform waits for a health check.
+CONNECT_TIMEOUT_SECONDS = 8
+
+
+def _probe(url: str) -> tuple[bool, str]:
+    """Open one short-lived connection and run a trivial query."""
+    try:
+        import psycopg
+    except Exception as exc:  # pragma: no cover - driver is pinned in requirements
+        return False, f"psycopg unavailable: {exc}"
+    plain = url.replace("postgresql+psycopg://", "postgresql://")
+    try:
+        with psycopg.connect(plain, connect_timeout=CONNECT_TIMEOUT_SECONDS) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+                cur.fetchone()
+        return True, ""
+    except Exception as exc:  # noqa: BLE001 - any failure means "do not use it"
+        return False, f"{type(exc).__name__}: {exc}".strip().replace("\n", " ")[:240]
+
+
+def _resolve_url(url: str) -> tuple[str, str | None]:
+    """Return the URL to use, plus a warning message when a fallback happened."""
+    if url.startswith("sqlite"):
+        return url, None
+    ok, error = _probe(url)
+    if ok:
+        return url, None
+    warning = (
+        "configured database is unreachable (%s); falling back to the SQLite file "
+        "at %s so the service can start. Fix or remove DATABASE_URL to use PostgreSQL."
+        % (error, SQLITE_FALLBACK_URL)
+    )
+    return SQLITE_FALLBACK_URL, warning
+
+
+RESOLVED_DATABASE_URL, _FALLBACK_WARNING = _resolve_url(DATABASE_URL)
+if _FALLBACK_WARNING:
+    logger.warning(_FALLBACK_WARNING)
+
+IS_SQLITE = RESOLVED_DATABASE_URL.startswith("sqlite")
 
 engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False} if IS_SQLITE else {},
+    RESOLVED_DATABASE_URL,
+    connect_args=(
+        {"check_same_thread": False} if IS_SQLITE else {"connect_timeout": CONNECT_TIMEOUT_SECONDS}
+    ),
     # Hosted Postgres (e.g. Neon) may drop idle connections; check before use.
     pool_pre_ping=not IS_SQLITE,
     pool_recycle=300 if not IS_SQLITE else -1,
@@ -44,6 +101,15 @@ def init_db() -> None:
     _add_missing_columns()
 
 
+def database_info() -> dict:
+    """Small, secret-free description of the active database (for logs/health)."""
+    if IS_SQLITE:
+        return {"backend": "sqlite", "url": RESOLVED_DATABASE_URL,
+                "fallback_from_postgres": _FALLBACK_WARNING is not None}
+    return {"backend": "postgresql", "url": "postgresql://<redacted>",
+            "fallback_from_postgres": False}
+
+
 def _add_missing_columns() -> None:
     """Apply nullable columns added after a database was first created.
 
@@ -63,7 +129,7 @@ def _add_missing_columns() -> None:
             )
 
 
-def get_db() -> Iterator[Session]:
+def get_db():
     db = SessionLocal()
     try:
         yield db

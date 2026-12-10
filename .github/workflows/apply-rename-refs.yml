@@ -1,0 +1,102 @@
+name: apply-rename-refs
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Update repository references
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 - <<'PY'
+          from pathlib import Path
+
+          OLD = "https://github.com/brainrotmilindexe/astradecision"
+          NEW = "https://github.com/brainrotmilindexe/khagolanvesh"
+
+          for path in ["README.md", "CITATION.cff", ".github/ISSUE_TEMPLATE/config.yml"]:
+              p = Path(path)
+              p.write_text(p.read_text().replace(OLD, NEW))
+
+          readme = Path("README.md")
+          text = readme.read_text()
+          old_note = (
+              "> **Repository and host name.** The GitHub repository and deployed host keep the\n"
+              "> identifier `astradecision` for link and deployment stability. The product name\n"
+              "> is KHAGOLANVESH. See [Repository and naming](docs/README.md#repository-and-naming)."
+          )
+          new_note = (
+              "> **Repository and host name.** The GitHub repository is now\n"
+              "> `brainrotmilindexe/khagolanvesh`. The deployed host keeps\n"
+              "> `astradecision.onrender.com` so existing links continue to work. The old\n"
+              "> repository URL redirects to the new one. See\n"
+              "> [Repository and naming](docs/README.md#repository-and-naming)."
+          )
+          assert old_note in text
+          readme.write_text(text.replace(old_note, new_note))
+
+          index = Path("docs/README.md")
+          text = index.read_text()
+          old_section = (
+              "The product is KHAGOLANVESH. The repository, Python package, Docker service and\n"
+              "deployed host keep the identifier `astradecision` so existing links and the\n"
+              "Render integration continue to work. Environment variables accept both\n"
+              "`ASTRADECISION_*` and `KHAGOLANVESH_*`, with the legacy name taking priority.\n\n"
+              "A repository rename is a separate decision. It must be authorised before it is\n"
+              "performed because it changes the canonical URL and the deployment connection."
+          )
+          new_section = (
+              "The product is KHAGOLANVESH. The repository was renamed from\n"
+              "`astradecision` to `khagolanvesh` in Phase VIII. GitHub redirects the old\n"
+              "repository URL to the new one.\n\n"
+              "The deployed host, Docker service, database file and environment prefix keep\n"
+              "the identifier `astradecision` so the live site and existing configuration\n"
+              "continue to work. Environment variables accept both `ASTRADECISION_*` and\n"
+              "`KHAGOLANVESH_*`, with the legacy name taking priority."
+          )
+          assert old_section in text
+          index.write_text(text.replace(old_section, new_section))
+
+          status = Path("docs/KHAGOLANVESH_STATUS.md")
+          text = status.read_text()
+          old_status = "- Repository or host rename. Links and deployments keep `astradecision`."
+          new_status = (
+              "- Repository rename was completed in Phase VIII. The live host keeps\n"
+              "  `astradecision.onrender.com` so existing links continue to work."
+          )
+          assert old_status in text
+          status.write_text(text.replace(old_status, new_status))
+
+          log = Path("CHANGELOG.md")
+          text = log.read_text()
+          marker = "## [1.0.0] — 2026-12-10\n"
+          entry = (
+              marker
+              + "\n### Phase VIII — official repository rename\n\n"
+              + "- Renamed the repository to `brainrotmilindexe/khagolanvesh`.\n"
+              + "- Preserved history, branches, the `v1.0.0` tag and release.\n"
+              + "- Updated repository links in the README, citation and issue templates.\n"
+              + "- Kept the deployed host and environment prefix for continuity.\n"
+          )
+          assert marker in text
+          log.write_text(text.replace(marker, entry, 1))
+
+          report = Path("docs/PHASE_VII_REPOSITORY_REPORT.md")
+          text = report.read_text()
+          old_line = "Repository: `brainrotmilindexe/astradecision`"
+          new_line = "Repository: `brainrotmilindexe/astradecision` (renamed to `khagolanvesh` in Phase VIII)"
+          assert old_line in text
+          report.write_text(text.replace(old_line, new_line, 1))
+          PY
+          git add README.md CITATION.cff .github/ISSUE_TEMPLATE/config.yml docs CHANGELOG.md
+          git commit -m "docs: update repository references after the rename to khagolanvesh"
+          git push
+          git rm .github/workflows/apply-rename-refs.yml
+          git commit -m "chore: remove one-shot rename reference workflow"
+          git push

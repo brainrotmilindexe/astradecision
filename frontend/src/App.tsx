@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import Overview from "./pages/Overview";
+import Catalog from "./pages/Catalog";
+import CatalogObject from "./pages/CatalogObject";
 import Asteroids from "./pages/Asteroids";
 import AsteroidDetail from "./pages/AsteroidDetail";
 import MissionLab from "./pages/MissionLab";
@@ -19,6 +21,8 @@ export default function App() {
       <Route element={<Shell />}>
         <Route index element={<Navigate to="/overview" replace />} />
         <Route path="/overview" element={<Overview />} />
+        <Route path="/catalog" element={<Catalog />} />
+        <Route path="/catalog/:id" element={<CatalogObject />} />
         <Route path="/asteroids" element={<Asteroids />} />
         <Route path="/asteroids/:id" element={<AsteroidDetail />} />
         <Route path="/tracker" element={<Tracker />} />

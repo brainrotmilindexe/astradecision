@@ -2,7 +2,7 @@
 
 ## Scope of the audit
 
-Reviewed: all 19 existing routes, the new entry routes, the three theme files,
+Reviewed: all 19 existing routes, the new entry routes, the theme files,
 `AppContext`, `Shell`, the research studio client, the computation and
 knowledge endpoints, and the test suite. Checked in a browser: homepage, theme
 gallery, knowledge tree (expand, select, formula, source), unified search,
@@ -45,6 +45,14 @@ listed as untested, not as passing.
    The API rejects queries shorter than two characters. The page now shows a
    clear empty state instead of an error.
 
+8. **Existing users kept a broken theme preference.**
+   A stored palette of "solar", "ocean" or "martian" is no longer a valid
+   identifier, but the manager still reported "manual preference active". The
+   three original palettes now migrate to named themes in the 100-theme library
+   (Solar to Warm Atlas Night, Ocean to Deep Field Night, Martian to Mineral
+   Field Dusk), and a manual mode with no usable theme falls back to automatic
+   selection.
+
 ## Defects found and not fixed
 
 - The local development database can report `has_data` with zero ranked
@@ -58,5 +66,5 @@ listed as untested, not as passing.
 
 ## Honest summary
 
-Seven defects were found and fixed. The audit was targeted, not exhaustive. No
+Eight defects were found and fixed. The audit was targeted, not exhaustive. No
 claim is made that all bugs are gone.

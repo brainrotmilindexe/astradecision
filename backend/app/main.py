@@ -14,9 +14,12 @@ from app.api import (
     routes_catalog,
     routes_data,
     routes_experiments,
+    routes_explore,
     routes_exports,
     routes_pipeline,
     routes_profiles,
+    routes_reports,
+    routes_scenarios,
     routes_tracker,
 )
 from app.core.config import (
@@ -83,12 +86,15 @@ app.add_middleware(
 for router in (
     routes_data.router,
     routes_catalog.router,
+    routes_explore.router,
     routes_experiments.router,
     routes_candidates.router,
     routes_analysis.router,
     routes_profiles.router,
     routes_pipeline.router,
     routes_exports.router,
+    routes_scenarios.router,
+    routes_reports.router,
     routes_tracker.router,
 ):
     app.include_router(router, prefix="/api")

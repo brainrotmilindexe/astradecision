@@ -51,6 +51,35 @@ class TestAsteroids:
             assert "will not invent" in " ".join(body["answer"])
 
 
+class TestGroundingRegressions:
+    def test_formula_question_answers_the_formula_not_an_asteroid(self, client):
+        body = _ask(client, "Explain the formula D = 1329 / sqrt(p) * 10^(-H/5)").json()
+        assert body["intent"] == "formula"
+        joined = " ".join(body["answer"])
+        assert "1329" in joined and "p_V" in joined
+        assert body["data"]["calculation_id"] == "physical.diameter_h_albedo"
+        assert body["intent"] != "asteroid"
+
+    def test_comparison_covers_both_objects(self, client):
+        body = _ask(client, "Compare 433 Eros and 101955 Bennu").json()
+        assert body["intent"] == "comparison"
+        assert set(body["data"]["objects"]) == {"433", "101955"}
+        joined = " ".join(body["answer"])
+        assert "(433) Eros" in joined and "(101955) Bennu" in joined
+
+    def test_partial_number_is_not_treated_as_an_object(self, client):
+        body = _ask(client, "What is the diameter of asteroid Xyzzy 999?").json()
+        assert body["intent"] == "asteroid-missing"
+        assert body["data"]["found"] is False
+        assert "No exact record for “999”" in " ".join(body["answer"])
+
+    def test_dataset_count_question_reports_the_recorded_count(self, client):
+        body = _ask(client, "Did the NHATS dataset contain 7,228 eligible candidates?", mode="research").json()
+        assert body["intent"] == "dataset"
+        joined = " ".join(body["answer"])
+        assert "7,228" in joined or "7228" in joined
+
+
 class TestNavigationAndSearch:
     def test_navigation_returns_a_real_route(self, client):
         body = _ask(client, "Take me to the knowledge tree").json()

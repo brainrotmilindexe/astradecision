@@ -11,12 +11,13 @@ When the platform cannot answer, it says so and points to the closest tool.
 from __future__ import annotations
 
 import re
+from urllib.parse import quote
 
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from app.models import NeoObject, Snapshot
-from app.services import analysis, knowledge, provenance
+from app.models import Asteroid, NeoObject, Snapshot
+from app.services import analysis, knowledge, neo_catalog, provenance
 from app.services import calculations as calc
 
 ENGINE = "grounded-registry-v1"
@@ -70,14 +71,161 @@ def _find_concept(question: str) -> dict | None:
     return best
 
 
-def _asteroid_identifier(question: str) -> str | None:
+def _looks_like_formula(question: str) -> bool:
+    text = question.lower()
+    return any(mark in text for mark in ("formula", "equation", "sqrt", "^", "*", " / ")) or "=" in text
+
+
+def _designation(question: str) -> str | None:
     match = re.search(r"\b(?:19|20)\d{2}\s?[A-Z]{1,2}\d{0,3}\b", question)
-    if match:
-        return match.group(0)
-    match = re.search(r"\b(\d{1,6})\b", question)
-    if match:
-        return match.group(1)
+    return match.group(0) if match else None
+
+
+def _asteroid_identifier(question: str) -> str | None:
+    designation = _designation(question)
+    if designation:
+        return designation
+    if _looks_like_formula(question):
+        return None
+    # A bare integer is only an object hint when it is a standalone token, not a
+    # quantity inside a longer number, range or comma-separated count.
+    match = re.search(r"(?<![\d,.])(\d{3,7})(?![\d,.%])", question)
+    return match.group(1) if match else None
+
+
+def _exact_object(db: Session, identifier: str) -> bool:
+    """True only for an exact catalogue match, never a substring or fuzzy hit."""
+    text = (identifier or "").strip()
+    if not text:
+        return False
+    catalogue = neo_catalog.latest_catalog(db)
+    if catalogue is not None:
+        hit = (
+            db.query(NeoObject)
+            .filter(NeoObject.catalog_id == catalogue.id)
+            .filter(or_(
+                NeoObject.spkid == text,
+                NeoObject.pdes == text,
+                NeoObject.pdes == text.lstrip("0"),
+                NeoObject.name == text,
+                NeoObject.full_name == text,
+            ))
+            .first()
+        )
+        if hit is not None:
+            return True
+    snapshot = analysis.latest_snapshot(db)
+    if snapshot is not None:
+        hit = (
+            db.query(Asteroid)
+            .filter(Asteroid.snapshot_id == snapshot.id)
+            .filter(Asteroid.des == text)
+            .first()
+        )
+        if hit is not None:
+            return True
+    return False
+
+
+def _named_object(db: Session, question: str) -> str | None:
+    """Match a capitalised proper name such as Apophis against catalogue names."""
+    catalogue = neo_catalog.latest_catalog(db)
+    if catalogue is None:
+        return None
+    words = re.findall(r"\b[A-Z][a-z]{2,}\b", question)
+    for word in words:
+        if word.lower() in {"tell", "what", "when", "where", "which", "how", "explain", "compare", "open", "show", "please", "asteroid"}:
+            continue
+        hit = (
+            db.query(NeoObject)
+            .filter(NeoObject.catalog_id == catalogue.id)
+            .filter(or_(NeoObject.name == word, NeoObject.name == word.upper(), NeoObject.name == word.lower()))
+            .first()
+        )
+        if hit is not None:
+            return hit.name or hit.pdes
     return None
+
+
+def _comparison_identifiers(db: Session, question: str) -> list[str]:
+    found: list[str] = []
+    for token in re.findall(r"\b(?:19|20)\d{2}\s?[A-Z]{1,2}\d{0,3}\b|(?<![\d,.])\d{3,7}(?![\d,.%])", question):
+        token = token.strip()
+        if token not in found and _exact_object(db, token):
+            found.append(token)
+    named = _named_object(db, question)
+    if named and named not in found:
+        found.append(named)
+    return found
+
+
+def _formula_spec(question: str) -> calc.CalculationSpec | None:
+    compact = re.sub(r"\s+", "", question.lower())
+    for spec in calc.REGISTRY.values():
+        equation = re.sub(r"\s+", "", spec.equation.lower())
+        if equation and equation in compact:
+            return spec
+    if "1329" in compact and ("diameter" in compact or "albedo" in compact or "h/5" in compact):
+        return calc.REGISTRY.get("physical.diameter_h_albedo")
+    if "formula" not in question.lower() and "equation" not in question.lower():
+        return None
+    words = question.lower()
+    for spec in calc.REGISTRY.values():
+        if any(word in words for word in spec.id.split(".")):
+            return spec
+        if spec.name.lower() in words:
+            return spec
+    return None
+
+
+def _formula_answer(spec: calc.CalculationSpec, mode: str) -> dict:
+    body = [f"{spec.name}.", f"Formula: {spec.equation}"]
+    body += [f"Variable: {variable}" for variable in spec.variables]
+    body.append(f"Unit: {spec.unit}. Category: {spec.category}.")
+    if mode != "simple":
+        body += [f"Assumption: {assumption}" for assumption in spec.assumptions]
+        body.append("Implementation: " + spec.implementation)
+        body.append("Validation: " + spec.validation)
+    if mode == "research":
+        body.append(f"Calculation version: {spec.version}.")
+    return {
+        "answer": body,
+        "citations": [
+            {"label": "Calculation registry", "href": "/api/compute/registry", "kind": "api"},
+            {"label": "Methodology", "href": "/methodology"},
+            {"label": "Open the full explanation", "href": "/learn?concept=" + spec.id, "kind": "concept"},
+        ],
+        "data": {"calculation_id": spec.id, "formula": spec.equation, "version": spec.version},
+    }
+
+
+def _comparison_answer(db: Session, identifiers: list[str], mode: str) -> dict:
+    answers = []
+    citations = []
+    objects = []
+    for identifier in identifiers[:4]:
+        result = _asteroid_answer(db, identifier, mode)
+        if result is None:
+            continue
+        answers.append((result["data"]["object"], result["answer"]))
+        citations.extend(result["citations"][:2])
+        objects.append(result["data"]["object"])
+    if len(answers) < 2:
+        return {
+            "answer": [
+                "A comparison needs at least two exact catalogue objects.",
+                "Give two exact designations or SPK-IDs, for example: compare 433 and 101955.",
+            ],
+            "citations": [PAGE_LINKS["catalog"], {"label": "Candidate comparison", "href": "/compare"}],
+            "data": {"objects": objects, "found": False},
+        }
+    paragraphs = []
+    for name, lines in answers:
+        paragraphs.append(f"{name}:")
+        paragraphs.extend("  " + line for line in lines)
+    paragraphs.append("The comparison uses the same stored records as each profile. It does not rank the objects against each other; use the comparison workspace for a full side-by-side table.")
+    citations.append({"label": "Candidate comparison", "href": "/compare", "kind": "page"})
+    return {"answer": paragraphs, "citations": citations, "data": {"objects": objects, "found": True}}
 
 
 def _dataset_line(db: Session) -> tuple[str, list[dict], dict]:
@@ -89,11 +237,12 @@ def _dataset_line(db: Session) -> tuple[str, list[dict], dict]:
             {"dataset": None},
         )
     meta = analysis.dataset_meta(db, snapshot)
+    counted = meta.get("eligible_count")
     line = (
-        f"The active dataset snapshot is {snapshot.snapshot_uid} with "
-        f"{meta.get('counts', {}).get('ranked', meta.get('ranked', 'unknown'))} ranked candidates."
+        f"The active dataset snapshot is {snapshot.uid} with "
+        f"{counted if counted is not None else 'an unknown number of'} eligible candidates."
     )
-    return line, [PAGE_LINKS["leaderboard"], PAGE_LINKS["audit"]], {"dataset": snapshot.snapshot_uid, "counts": meta.get("counts", {})}
+    return line, [PAGE_LINKS["leaderboard"], PAGE_LINKS["audit"]], {"dataset": snapshot.uid, "counts": {key: meta.get(key) for key in ("nhats_count", "matched_count", "eligible_count", "excluded_count")}}
 
 
 def _asteroid_answer(db: Session, identifier: str, mode: str) -> dict | None:
@@ -158,7 +307,7 @@ def _asteroid_answer(db: Session, identifier: str, mode: str) -> dict | None:
         "answer": paragraphs,
         "citations": [
             {"label": f"Knowledge tree for {identity['designation']}", "href": f"/learn?object={identity['designation'].replace(' ', '_')}", "kind": "tree"},
-            {"label": "Full computation profile", "href": f"/api/compute/asteroid/{identity['designation']}", "kind": "api"},
+            {"label": "Full computation profile", "href": "/api/compute/asteroid/" + quote(identity["designation"], safe=""), "kind": "api"},
             PAGE_LINKS["methodology"],
         ],
         "data": {
@@ -278,6 +427,15 @@ def ask(db: Session, question: str, mode: str = "scientific") -> dict:
         if re.search(rf"\b{code}\b", lowered):
             return {"mode": mode, "intent": "experiment", **_experiment_answer(code, mode)}
 
+    if "compare" in lowered and "candidate" not in lowered:
+        identifiers = _comparison_identifiers(db, text)
+        if len(identifiers) >= 2:
+            return {"mode": mode, "intent": "comparison", **_comparison_answer(db, identifiers, mode)}
+
+    formula = _formula_spec(text)
+    if formula is not None:
+        return {"mode": mode, "intent": "formula", **_formula_answer(formula, mode)}
+
     if any(phrase in lowered for phrase in ("pareto", "monte carlo", "sensitivity", "robustness", "ranking", "score", "weights", "normalis", "normaliz")):
         concept = _find_concept(text)
         if concept:
@@ -296,20 +454,42 @@ def ask(db: Session, question: str, mode: str = "scientific") -> dict:
         return {"mode": mode, "intent": "ranking", **_ranking_answer(db, mode)}
 
     identifier = _asteroid_identifier(text)
+    if identifier and not _exact_object(db, identifier):
+        identifier = _named_object(db, text)
     if identifier:
         result = _asteroid_answer(db, identifier, mode)
         if result:
-            return {"mode": mode, "intent": "asteroid", **result}
+            paragraphs = list(result["answer"])
+            if re.search(r"\bwill\b|\b20\d{2}\b", lowered) and any(word in lowered for word in ("happen", "impact", "hit", "approach", "predict")):
+                paragraphs.append(
+                    "This platform does not predict future close approaches. It reports stored orbital elements and recorded NHATS trajectory opportunities; use Horizons for an ephemeris."
+                )
+            return {"mode": mode, "intent": "asteroid", **{**result, "answer": paragraphs}}
         return {
             "mode": mode,
             "intent": "asteroid-missing",
             "answer": [
-                f"No record for “{identifier}” exists in the loaded catalogue or dataset.",
-                "I will not invent its properties. Search the catalogue, or load the dataset from the pipeline if the mission branch is empty.",
+                f"No exact record for “{identifier}” exists in the loaded catalogue or dataset.",
+                "I will not invent its properties. Give an exact designation or SPK-ID, or search the catalogue.",
             ],
             "citations": [PAGE_LINKS["catalog"], PAGE_LINKS["search"], PAGE_LINKS["audit"]],
             "data": {"object": identifier, "found": False},
         }
+
+    if _asteroid_identifier(text) and not _exact_object(db, _asteroid_identifier(text) or ""):
+        return {
+            "mode": mode,
+            "intent": "asteroid-missing",
+            "answer": [
+                f"No exact record for “{_asteroid_identifier(text)}” exists in the loaded catalogue or dataset.",
+                "I will not invent its properties. A partial number is not treated as an object match. Give an exact designation or SPK-ID.",
+            ],
+            "citations": [PAGE_LINKS["catalog"], PAGE_LINKS["search"]],
+            "data": {"object": _asteroid_identifier(text), "found": False},
+        }
+
+    if re.search(r"\d", text) and any(word in lowered for word in ("dataset", "population", "eligible", "candidates", "records")):
+        return {"mode": mode, "intent": "dataset", **_ranking_answer(db, mode)}
 
     concept = _find_concept(text)
     if concept:

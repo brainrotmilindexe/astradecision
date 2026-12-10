@@ -97,7 +97,7 @@ export default function Downloads() {
           </div>
           {status?.has_data ? (
             <p className="mt-2 text-[11px]" style={{ color: "var(--faint)" }}>
-              Mission dataset ready: {status.counts?.ranked ?? 0} ranked candidates. Use the
+              Mission dataset ready: {status.counts?.eligible ?? status.counts?.ranked ?? 0} eligible candidates. Use the
               research studio for computation CSV and batch profiles.
             </p>
           ) : (
@@ -199,7 +199,7 @@ export default function Downloads() {
         </Panel>
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+      <div className="mt-3 grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
         <Panel className="!p-4">
           <h2 className="font-display text-[15px] font-semibold">Cite the platform</h2>
           <p className="mt-1 text-[11.5px]" style={{ color: "var(--muted)" }}>
@@ -214,7 +214,7 @@ export default function Downloads() {
                   {copied === key ? "Copied" : "Copy"}
                 </button>
               </div>
-              <pre className="mt-1 max-h-32 overflow-auto rounded-lg border p-2 text-[10.5px] leading-relaxed" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+              <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-lg border p-2 text-[10.5px] leading-relaxed" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
 {citations[key]}
               </pre>
             </div>

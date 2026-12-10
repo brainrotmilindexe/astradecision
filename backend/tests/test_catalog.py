@@ -232,6 +232,13 @@ class TestCatalogApi:
         assert header[:4] == ["spkid", "pdes", "name", "orbit_class"]
         assert len(lines) > 6
 
+    def test_search_puts_exact_name_first(self, client):
+        if not client.get("/api/catalog/status").json()["has_catalog"]:
+            pytest.skip("catalogue not ingested")
+        body = client.get("/api/catalog/objects", params={"search": "Eros", "page_size": 5}).json()
+        assert body["objects"][0]["pdes"] == "433"
+        assert body["objects"][0]["name"] == "Eros"
+
     def test_groups_endpoint_documents_thresholds(self, client):
         body = client.get("/api/catalog/groups").json()
         assert {d["name"] for d in body["definitions"]} == {"Apollo", "Amor", "Aten", "Atira"}

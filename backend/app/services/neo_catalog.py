@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 import httpx
-from sqlalchemy import func, or_
+from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session
 
 from app.core.config import APP_VERSION, DATA_DIR
@@ -696,6 +696,19 @@ def _filtered_query(db: Session, snapshot: CatalogSnapshot, *,
         raise ValueError(f"sort must be one of {sorted(SORT_FIELDS)}")
     # NULLs last regardless of direction: an unknown value is not "the smallest".
     direction = column.asc() if order == "asc" else column.desc()
+    if search:
+        term = search.strip()
+        # Exact designations and names outrank substring matches, so a search for
+        # "Eros" puts (433) Eros before Anteros or a passing mention.
+        relevance = case(
+            (NeoObject.pdes == term, 0),
+            (NeoObject.spkid == term, 0),
+            (NeoObject.name == term, 0),
+            (NeoObject.pdes.ilike(f"{term}%"), 1),
+            (NeoObject.name.ilike(f"{term}%"), 1),
+            else_=2,
+        )
+        return query.order_by(relevance, column.is_(None), direction, NeoObject.spkid)
     return query.order_by(column.is_(None), direction, NeoObject.spkid)
 
 

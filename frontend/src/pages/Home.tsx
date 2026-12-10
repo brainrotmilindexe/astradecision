@@ -63,7 +63,7 @@ export default function Home() {
                 style={{ background: status?.has_data ? "var(--success)" : "var(--warning)" }}
               />
               {status?.has_data
-                ? `Mission dataset ready · ${(status.counts?.ranked ?? status.counts?.total ?? 0).toLocaleString()} ranked candidates`
+                ? `Mission dataset ready · ${(status.counts?.eligible ?? status.counts?.ranked ?? 0).toLocaleString()} eligible candidates`
                 : "Live asteroid catalogue available · mission dataset loads from the pipeline"}
             </span>
             <span>{status?.software_version ? `Software ${status.software_version}` : "Reproducible calculations"}</span>

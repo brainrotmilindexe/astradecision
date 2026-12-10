@@ -173,7 +173,7 @@ REGISTRY: dict[str, CalculationSpec] = {
         ),
         CalculationSpec(
             id="physical.diameter_h_albedo",
-            name="Diameter from absolute magnitude and albedo",
+            name="Diameter: published value or H-albedo estimate",
             category="Derived physical",
             equation="D = 1329 / sqrt(p_V) * 10^(-H/5)",
             variables=(

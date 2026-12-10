@@ -207,6 +207,8 @@ class TestCatalogApi:
         assert values[0] is not None  # some diameters exist, so they come first
 
     def test_invalid_sort_and_bounds(self, client):
+        if not client.get("/api/catalog/status").json()["has_catalog"]:
+            pytest.skip("catalogue not ingested")
         assert client.get("/api/catalog/objects", params={"sort": "nope"}).status_code == 422
         assert client.get("/api/catalog/objects", params={"min_diameter": 5, "max_diameter": 1}).status_code == 422
         assert client.get("/api/catalog/objects", params={"page_size": 5000}).status_code == 422

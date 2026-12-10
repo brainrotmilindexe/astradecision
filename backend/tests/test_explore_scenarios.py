@@ -62,6 +62,8 @@ class TestScatter:
         assert all(p["x"] > 0 for p in body["points"])
 
     def test_same_variable_rejected(self, client):
+        if not _has_catalog(client):
+            pytest.skip("catalogue not ingested")
         response = client.get("/api/explore/scatter", params={"x": "e", "y": "e"})
         assert response.status_code == 422
 

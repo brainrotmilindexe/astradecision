@@ -1,6 +1,12 @@
 """KHAGOLANVESH Intelligence tests: grounded answers, real links, honest gaps."""
 from __future__ import annotations
 
+import pytest
+
+
+def _has_catalog(client) -> bool:
+    return bool(client.get("/api/catalog/status").json().get("has_catalog"))
+
 
 def _ask(client, question: str, mode: str = "scientific"):
     return client.post("/api/intelligence/ask", json={"question": question, "mode": mode})
@@ -36,6 +42,8 @@ class TestConcepts:
 
 class TestAsteroids:
     def test_eros_answer_uses_record_values(self, client):
+        if not _has_catalog(client):
+            pytest.skip("catalogue not ingested")
         body = _ask(client, "Tell me about 433 Eros").json()
         assert body["intent"] == "asteroid"
         joined = " ".join(body["answer"])
@@ -61,6 +69,8 @@ class TestGroundingRegressions:
         assert body["intent"] != "asteroid"
 
     def test_comparison_covers_both_objects(self, client):
+        if not _has_catalog(client):
+            pytest.skip("catalogue not ingested")
         body = _ask(client, "Compare 433 Eros and 101955 Bennu").json()
         assert body["intent"] == "comparison"
         assert set(body["data"]["objects"]) == {"433", "101955"}
@@ -75,6 +85,8 @@ class TestGroundingRegressions:
         assert "No exact record for “999”" in " ".join(body["answer"])
 
     def test_dataset_count_question_reports_the_recorded_count(self, client):
+        if not client.get("/api/data/status").json().get("has_data"):
+            pytest.skip("NHATS dataset not loaded")
         body = _ask(client, "Did the NHATS dataset contain 7,228 eligible candidates?", mode="research").json()
         assert body["intent"] == "dataset"
         joined = " ".join(body["answer"])

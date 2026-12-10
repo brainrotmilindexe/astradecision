@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it and, where relevant, the recorded dataset snapshot."
+title: "KHAGOLANVESH: Scientific Intelligence Platform for Near-Earth Asteroid Research"
+abstract: >-
+  KHAGOLANVESH is an interactive scientific platform for near-Earth asteroid
+  exploration, multi-criteria mission analysis, grounded explanation and
+  reproducible research. It uses NASA/JPL SBDB and NHATS data, records raw
+  payloads and checksums, and produces traceable values, snapshots, exports and
+  manuscripts.
+type: software
+license: MIT
+repository-code: "https://github.com/brainrotmilindexe/astradecision"
+url: "https://astradecision.onrender.com"
+version: "1.0.0"
+date-released: "2026-12-10"
+keywords:
+  - astronomy
+  - asteroids
+  - near-Earth objects
+  - multi-criteria decision analysis
+  - reproducible research
+  - FastAPI
+  - React
+authors:
+  - name: "KHAGOLANVESH Research Platform"

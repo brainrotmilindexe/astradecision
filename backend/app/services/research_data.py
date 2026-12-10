@@ -192,6 +192,7 @@ def _nhats_outputs(db: Session, config: dict) -> dict:
             "calculation_version": calc.CALCULATION_VERSION,
         },
         "config": {
+            "dataset_kind": "nhats",
             "criteria": criteria,
             "weights": weights,
             "normalization": normalization,
@@ -305,7 +306,11 @@ def _catalogue_outputs(db: Session, config: dict) -> dict:
             "software_version": APP_VERSION,
             "calculation_version": calc.CALCULATION_VERSION,
         },
-        "config": {"criteria": variables, "filters": config.get("filters") or {}},
+        "config": {
+            "dataset_kind": "catalogue",
+            "criteria": variables,
+            "filters": config.get("filters") or {},
+        },
         "criteria": [
             {"key": key, **{k: explore.VARIABLES[key][k] for k in ("label", "unit", "kind")}}
             for key in variables

@@ -247,6 +247,17 @@ class TestResearchData:
         assert reproduced["identical"] is True
         assert reproduced["stored_checksum"] == reproduced["recomputed_checksum"]
 
+    def test_catalogue_snapshot_is_reproducible(self, client):
+        if not _has_catalog(client):
+            pytest.skip("catalogue not ingested")
+        created = client.post("/api/research/snapshots", json={
+            "name": "pytest catalogue reproducibility", "dataset_kind": "catalogue",
+        })
+        assert created.status_code == 200, created.text
+        uid = created.json()["uid"]
+        reproduced = client.post(f"/api/research/snapshots/{uid}/reproduce").json()
+        assert reproduced["identical"] is True, reproduced
+
     def test_snapshot_stores_configuration_and_checksum(self, client):
         if not _has_dataset(client):
             pytest.skip("NHATS dataset not present")

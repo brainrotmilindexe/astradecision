@@ -26,7 +26,7 @@ from app.core.config import (
     STATIC_DIR,
 )
 from app.core.logging import configure_logging, get_logger
-from app.database.session import init_db
+from app.database.session import database_info, init_db
 from app.services import horizons
 
 configure_logging()
@@ -35,9 +35,22 @@ logger = get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
+    info = database_info()
+    logger.info(
+        "database backend: %s%s",
+        info["backend"],
+        " (fallback: configured PostgreSQL was unreachable)" if info.get("fallback_from_postgres") else "",
+    )
+    database_ready = True
+    try:
+        init_db()
+    except Exception:  # noqa: BLE001 - never block startup on a database error
+        database_ready = False
+        logger.exception(
+            "database initialisation failed; the API starts, but data endpoints may fail"
+        )
     logger.info("ASTRADECISION API v%s ready", APP_VERSION)
-    if AUTO_ACQUIRE:
+    if AUTO_ACQUIRE and database_ready:
         _seed_if_empty()
     try:
         yield

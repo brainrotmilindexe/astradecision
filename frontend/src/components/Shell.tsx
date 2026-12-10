@@ -6,6 +6,7 @@ import {
   Columns3,
   DatabaseZap,
   FileText,
+  Globe2,
   LayoutDashboard,
   Menu,
   Orbit,
@@ -20,8 +21,15 @@ import clsx from "clsx";
 import { useApp } from "../context/AppContext";
 import { relativeTime } from "../lib/format";
 import { ThemeSelector } from "./ThemeSelector";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 const NAV = [
+  {
+    group: "Near-Earth objects",
+    items: [
+      { to: "/catalog", label: "NEO catalogue", icon: Globe2, blurb: "SBDB orbital database" },
+    ],
+  },
   {
     group: "Mission intelligence",
     items: [
@@ -236,7 +244,9 @@ export function Shell() {
         </header>
 
         <main className="engraved-field mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 md:py-6">
-          <Outlet />
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </main>
 
         <footer className="border-t px-6 py-4 text-[10px]" style={{ borderColor: "var(--border)", color: "var(--faint)" }}>

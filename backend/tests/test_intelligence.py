@@ -64,6 +64,7 @@ class TestGroundingRegressions:
         body = _ask(client, "Compare 433 Eros and 101955 Bennu").json()
         assert body["intent"] == "comparison"
         assert set(body["data"]["objects"]) == {"433", "101955"}
+        assert len(body["data"]["objects"]) == 2
         joined = " ".join(body["answer"])
         assert "(433) Eros" in joined and "(101955) Bennu" in joined
 

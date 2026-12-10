@@ -207,9 +207,12 @@ def _comparison_answer(db: Session, identifiers: list[str], mode: str) -> dict:
         result = _asteroid_answer(db, identifier, mode)
         if result is None:
             continue
-        answers.append((result["data"]["object"], result["answer"]))
+        designation = result["data"]["object"]
+        if designation in objects:
+            continue
+        answers.append((designation, result["answer"]))
         citations.extend(result["citations"][:2])
-        objects.append(result["data"]["object"])
+        objects.append(designation)
     if len(answers) < 2:
         return {
             "answer": [

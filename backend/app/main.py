@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import (
     routes_analysis,
     routes_candidates,
+    routes_catalog,
     routes_data,
     routes_experiments,
     routes_exports,
@@ -52,6 +53,7 @@ async def lifespan(app: FastAPI):
     logger.info("ASTRADECISION API v%s ready", APP_VERSION)
     if AUTO_ACQUIRE and database_ready:
         _seed_if_empty()
+        _seed_catalog_if_empty()
     try:
         yield
     finally:
@@ -80,6 +82,7 @@ app.add_middleware(
 
 for router in (
     routes_data.router,
+    routes_catalog.router,
     routes_experiments.router,
     routes_candidates.router,
     routes_analysis.router,
@@ -109,6 +112,29 @@ def _seed_if_empty() -> None:
         logger.info("empty dataset: queued initial acquisition job %s", uid)
     except Exception:  # noqa: BLE001 - startup must not fail because of seeding
         logger.exception("could not queue initial acquisition")
+
+
+def _seed_catalog_if_empty() -> None:
+    """Queue the broad NEO catalogue ingest when a new instance has none.
+
+    The catalogue is a separate dataset from the NHATS research population, so
+    it has its own first-run seed. It runs in a background thread: the site is
+    usable immediately and the catalogue appears when the ingest completes.
+    """
+    from app.database.session import SessionLocal
+    from app.services import neo_catalog
+
+    db = SessionLocal()
+    try:
+        if neo_catalog.latest_catalog(db) is not None:
+            return
+    finally:
+        db.close()
+    try:
+        state = neo_catalog.start_refresh(SessionLocal)
+        logger.info("no NEO catalogue present: background ingest started (%s)", state.get("started"))
+    except Exception:  # noqa: BLE001 - startup must not fail because of seeding
+        logger.exception("could not start the NEO catalogue ingest")
 
 
 if (STATIC_DIR / "index.html").is_file():

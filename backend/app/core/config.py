@@ -14,7 +14,24 @@ MODEL_VERSION = "mcda-1.0.0"
 
 # backend/app/core/config.py -> project root
 ROOT = Path(__file__).resolve().parents[3]
-DATA_DIR = Path(os.getenv("KHAGOLANVESH_DATA_DIR", str(ROOT / "data")))
+
+
+def env(name: str, default: str = "") -> str:
+    """Read a deployment setting under either brand name.
+
+    The deployed service, Dockerfile and render.yaml still use the original
+    ASTRADECISION_* names. The KHAGOLANVESH_* names are accepted for new
+    installations. The original name wins so an existing deployment keeps its
+    data directory and static files after the rebrand.
+    """
+    return (
+        os.getenv(f"ASTRADECISION_{name}")
+        or os.getenv(f"KHAGOLANVESH_{name}")
+        or default
+    )
+
+
+DATA_DIR = Path(env("DATA_DIR", str(ROOT / "data")))
 
 RAW_DIR = DATA_DIR / "raw"
 SNAPSHOT_DIR = DATA_DIR / "snapshots"
@@ -40,11 +57,11 @@ DATABASE_URL = _normalise_database_url(
 
 # Built frontend served by the API in the container image. Empty/absent means
 # the app runs API-only (local development uses the Vite dev server instead).
-STATIC_DIR = Path(os.getenv("KHAGOLANVESH_STATIC_DIR", str(ROOT / "frontend" / "dist")))
+STATIC_DIR = Path(env("STATIC_DIR", str(ROOT / "frontend" / "dist")))
 
 # When set, a freshly provisioned instance with no completed snapshot queues
 # one acquisition at startup so a new deployment is never left without data.
-AUTO_ACQUIRE = os.getenv("KHAGOLANVESH_AUTO_ACQUIRE", "").strip().lower() in {"1", "true", "yes"}
+AUTO_ACQUIRE = env("AUTO_ACQUIRE", "").strip().lower() in {"1", "true", "yes"}
 
 NHATS_API = "https://ssd-api.jpl.nasa.gov/nhats.api"
 
@@ -84,16 +101,16 @@ SBDB_NEO_FIELDS = [
     "pha",
 ]
 
-HTTP_TIMEOUT_SECONDS = float(os.getenv("KHAGOLANVESH_HTTP_TIMEOUT", "60"))
-HTTP_MAX_RETRIES = int(os.getenv("KHAGOLANVESH_HTTP_RETRIES", "4"))
-HTTP_USER_AGENT = os.getenv(
-    "KHAGOLANVESH_USER_AGENT",
+HTTP_TIMEOUT_SECONDS = float(env("HTTP_TIMEOUT", "60"))
+HTTP_MAX_RETRIES = int(env("HTTP_RETRIES", "4"))
+HTTP_USER_AGENT = env(
+    "USER_AGENT",
     "KHAGOLANVESH/1.0 (academic research; contact: local-operator)",
 )
 CORS_ORIGINS = [
     o.strip()
-    for o in os.getenv(
-        "KHAGOLANVESH_CORS_ORIGINS",
+    for o in env(
+        "CORS_ORIGINS",
         "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173",
     ).split(",")
     if o.strip()

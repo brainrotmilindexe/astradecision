@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Orbit, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
+import { Check, Download, Orbit, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react";
 import { catalogApi, CatalogFilters, NeoRow, groupTone, Histogram } from "../lib/catalog";
 import { Badge, EmptyState, ErrorBox, Field, Modal, Note, Panel, PanelHeader, PageHeader, Spinner, Stat } from "../components/ui";
 
@@ -65,6 +65,19 @@ export default function Catalog() {
     minA: "", maxA: "",
   });
   const [refreshMessage, setRefreshMessage] = useState<string | null>(null);
+  const [selected, setSelected] = useState<NeoRow[]>([]);
+
+  const isSelected = (spkid: string) => selected.some((row) => row.spkid === spkid);
+  const toggleSelected = (row: NeoRow) => {
+    setSelected((current) => {
+      if (current.some((item) => item.spkid === row.spkid)) {
+        return current.filter((item) => item.spkid !== row.spkid);
+      }
+      if (current.length >= 6) return current;
+      return [...current, row];
+    });
+  };
+  const compareHref = `/orbits?objects=${selected.map((row) => row.spkid).join(",")}`;
 
   const toNumber = (value: string) => (value.trim() === "" ? undefined : Number(value));
 
@@ -203,7 +216,13 @@ export default function Catalog() {
             <div className="mb-2 flex flex-wrap gap-2 text-[10px]" style={{ color: "var(--muted)" }}>
               <Badge tone="info">snapshot {catalog.uid.slice(0, 8)}</Badge>
               <Badge tone="neutral">{catalog.query_params["sb-group"]} query</Badge>
-              {stats && <Badge tone={stats.class_mismatches === 0 ? "good" : "warn"}>{stats.class_mismatches} class/element mismatches</Badge>}
+              {stats && (
+                <Link to="/catalog/mismatches" title="See the objects and why each one differs">
+                  <Badge tone={stats.class_mismatches === 0 ? "good" : "warn"}>
+                    {stats.class_mismatches} class/element mismatches
+                  </Badge>
+                </Link>
+              )}
               {stats && <Badge tone="warn">diameter known for {(stats.diameter_coverage * 100).toFixed(1)}%</Badge>}
               {stats && stats.extreme_semimajor_axis > 0 && (
                 <Badge tone="warn">{stats.extreme_semimajor_axis} objects with a &gt; 10 AU</Badge>
@@ -297,7 +316,7 @@ export default function Catalog() {
                 <thead>
                   <tr>
                     <th>Object</th><th>Group</th><th>a (AU)</th><th>e</th><th>i (°)</th>
-                    <th>q (AU)</th><th>Q (AU)</th><th>Period (yr)</th><th>H</th><th>Diameter (km)</th><th>PHA</th>
+                    <th>q (AU)</th><th>Q (AU)</th><th>Period (yr)</th><th>H</th><th>Diameter (km)</th><th>PHA</th><th>Orbits</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -319,6 +338,17 @@ export default function Catalog() {
                         {row.diameter_km === null ? "—" : <>{fmt(row.diameter_km, 3)}<span className="ml-1 text-[9px]" style={{ color: "var(--faint)" }}>pub.</span></>}
                       </td>
                       <td>{row.pha ? <Badge tone="bad">PHA</Badge> : <span style={{ color: "var(--faint)" }}>—</span>}</td>
+                      <td>
+                        <button
+                          className={`btn !px-2 !py-1 !text-[10px] ${isSelected(row.spkid) ? "btn-primary" : ""}`}
+                          aria-pressed={isSelected(row.spkid)}
+                          title={isSelected(row.spkid) ? "Remove from orbit comparison" : "Add to orbit comparison"}
+                          onClick={(event) => { event.stopPropagation(); toggleSelected(row); }}
+                          disabled={!isSelected(row.spkid) && selected.length >= 6}
+                        >
+                          {isSelected(row.spkid) ? <><Check size={12} /> Selected</> : <><Orbit size={12} /> Add</>}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -327,20 +357,30 @@ export default function Catalog() {
 
             <div className="divide-y md:hidden" style={{ borderColor: "var(--border)" }}>
               {rows.map((row) => (
-                <Link key={row.spkid} to={`/catalog/${row.spkid}`} className="block p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-sm font-medium">{row.full_name}</div>
-                      <div className="metric text-[10px]" style={{ color: "var(--faint)" }}>SPK-ID {row.spkid}</div>
+                <div key={row.spkid} className="p-4">
+                  <Link to={`/catalog/${row.spkid}`} className="block">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-medium">{row.full_name}</div>
+                        <div className="metric text-[10px]" style={{ color: "var(--faint)" }}>SPK-ID {row.spkid}</div>
+                      </div>
+                      <Badge tone={groupTone(row.orbit_group)}>{row.orbit_group}</Badge>
                     </div>
-                    <Badge tone={groupTone(row.orbit_group)}>{row.orbit_group}</Badge>
-                  </div>
-                  <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
-                    <div><span className="label block">a</span><span className="metric">{fmt(row.a_au)} AU</span></div>
-                    <div><span className="label block">e</span><span className="metric">{fmt(row.e, 3)}</span></div>
-                    <div><span className="label block">i</span><span className="metric">{fmt(row.i_deg, 1)}°</span></div>
-                  </div>
-                </Link>
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-[10px]">
+                      <div><span className="label block">a</span><span className="metric">{fmt(row.a_au)} AU</span></div>
+                      <div><span className="label block">e</span><span className="metric">{fmt(row.e, 3)}</span></div>
+                      <div><span className="label block">i</span><span className="metric">{fmt(row.i_deg, 1)}°</span></div>
+                    </div>
+                  </Link>
+                  <button
+                    className={`btn mt-3 w-full !py-1.5 !text-[11px] ${isSelected(row.spkid) ? "btn-primary" : ""}`}
+                    aria-pressed={isSelected(row.spkid)}
+                    onClick={() => toggleSelected(row)}
+                    disabled={!isSelected(row.spkid) && selected.length >= 6}
+                  >
+                    {isSelected(row.spkid) ? <><Check size={13} /> Selected for orbit view</> : <><Orbit size={13} /> Add to orbit view</>}
+                  </button>
+                </div>
               ))}
             </div>
 
@@ -360,6 +400,34 @@ export default function Catalog() {
           </>
         )}
       </Panel>
+
+      {selected.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2">
+          <div className="panel p-3 shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="label">Orbit comparison · {selected.length} of 6</div>
+                <div className="truncate text-[11px]">{selected.map((row) => row.full_name).join(" · ")}</div>
+                <div className="text-[9.5px]" style={{ color: "var(--muted)" }}>
+                  The orbit view is a static drawing, not a simulation.
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button className="btn !px-2 !py-1 !text-[11px]" onClick={() => setSelected([])} title="Clear orbit selection">
+                  <X size={13} /> Clear
+                </button>
+                {selected.length >= 2 ? (
+                  <Link className="btn btn-primary !py-1.5 !text-[11px]" to={compareHref}>
+                    <Orbit size={14} /> Compare orbits
+                  </Link>
+                ) : (
+                  <button className="btn !py-1.5 !text-[11px]" disabled>Pick one more</button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Modal open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Catalogue filters">
         <div className="grid gap-3 sm:grid-cols-2">

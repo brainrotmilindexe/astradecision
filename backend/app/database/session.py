@@ -7,8 +7,8 @@ SQLite file on the persistent data volume instead of failing to start.
 
 That fallback matters for availability: FastAPI runs ``init_db`` during startup,
 and an unreachable database used to abort startup entirely, which left Render
-with no healthy instance and made every page request hang until the proxy
-timed out.
+with no healthy instance and made every page request hang until the proxy timed
+out.
 """
 from __future__ import annotations
 
@@ -119,6 +119,9 @@ if IS_SQLITE:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.execute("PRAGMA journal_mode=WAL")
+        # A catalogue ingest and a snapshot job both write. Wait for the lock
+        # instead of failing the run with "database is locked".
+        cursor.execute("PRAGMA busy_timeout=30000")
         cursor.close()
 
 

@@ -13,18 +13,46 @@ function fmt(value: number | null | undefined, digits = 3): string {
   return value.toFixed(digits);
 }
 
-/** Keplerian ellipse r(ν) = a(1−e²)/(1+e·cos ν), foreshortened by cos(i). */
-function orbitPath(a: number, e: number, iDeg: number, scale: number, center: number): string {
+const DEG = Math.PI / 180;
+
+/**
+ * Position in the ecliptic plane for true anomaly nu.
+ *
+ * The ellipse is built in its own orbital plane, turned by the argument of
+ * perihelion ω, tilted by the inclination i about the node line, then turned by
+ * the longitude of the ascending node Ω. The result is a top-down view of the
+ * ecliptic plane, so the node and perihelion directions are real.
+ */
+function eclipticPoint(
+  a: number, e: number, iDeg: number, omDeg: number, wDeg: number, nu: number,
+): { x: number; y: number } {
+  const r = (a * (1 - e * e)) / (1 + e * Math.cos(nu));
+  const px = r * Math.cos(nu);
+  const py = r * Math.sin(nu);
+  const w = wDeg * DEG;
+  const om = omDeg * DEG;
+  const i = iDeg * DEG;
+  // Turn inside the orbital plane so perihelion points along ω from the node.
+  const x1 = px * Math.cos(w) - py * Math.sin(w);
+  const y1 = px * Math.sin(w) + py * Math.cos(w);
+  // Tilt about the node line, then turn the node to Ω. Drop z: top-down view.
+  const y2 = y1 * Math.cos(i);
+  return {
+    x: x1 * Math.cos(om) - y2 * Math.sin(om),
+    y: x1 * Math.sin(om) + y2 * Math.cos(om),
+  };
+}
+
+function orbitPath(
+  a: number, e: number, iDeg: number, omDeg: number, wDeg: number, scale: number, center: number,
+): string {
   const segments = 320;
-  const iRad = (iDeg * Math.PI) / 180;
   const parts: string[] = [];
   for (let step = 0; step <= segments; step += 1) {
     const nu = (step / segments) * 2 * Math.PI;
-    const r = (a * (1 - e * e)) / (1 + e * Math.cos(nu));
-    const x = r * Math.cos(nu);
-    const y = r * Math.sin(nu) * Math.cos(iRad);
-    const cx = center + x * scale;
-    const cy = center - y * scale;
+    const point = eclipticPoint(a, e, iDeg, omDeg, wDeg, nu);
+    const cx = center + point.x * scale;
+    const cy = center - point.y * scale;
     parts.push(`${step === 0 ? "M" : "L"}${cx.toFixed(2)},${cy.toFixed(2)}`);
   }
   return parts.join(" ");
@@ -117,10 +145,11 @@ export default function Orbits() {
 
       <Note tone="warn">
         <strong>Not a simulation.</strong> Each curve is the ellipse implied by semi-major axis,
-        eccentricity and inclination. The orbital plane is tilted by the inclination for display only.
-        The node and perihelion directions are not used, so the relative orientation of the curves is
-        illustrative. Crossing curves do not mean the objects meet: the third dimension and each
-        object&rsquo;s position along its orbit are not shown.
+        eccentricity, inclination, the longitude of the ascending node Ω and the argument of
+        perihelion ω. The view looks down on the ecliptic plane, so the node and perihelion
+        directions are real and the curves keep their true relative orientation. Crossing curves do
+        not mean the objects meet: height above the ecliptic and each object&rsquo;s position along
+        its orbit are not shown.
       </Note>
 
       {preloadQuery.isError && <div className="mt-4"><ErrorBox error={preloadQuery.error} /></div>}
@@ -244,15 +273,20 @@ export default function Orbits() {
                     const a = row.a_au as number;
                     const e = row.e as number;
                     const iDeg = row.i_deg ?? 0;
-                    const aphelionX = geometry.center - a * (1 + e) * geometry.scale;
+                    const omDeg = row.om_deg ?? 0;
+                    const wDeg = row.w_deg ?? 0;
+                    const peri = eclipticPoint(a, e, iDeg, omDeg, wDeg, 0);
+                    const aphe = eclipticPoint(a, e, iDeg, omDeg, wDeg, Math.PI);
                     return (
                       <g key={row.spkid}>
-                        <path d={orbitPath(a, e, iDeg, geometry.scale, geometry.center)}
+                        <path d={orbitPath(a, e, iDeg, omDeg, wDeg, geometry.scale, geometry.center)}
                               fill="none" stroke={color} strokeWidth="1.7" opacity="0.9" />
                         {showApsides && (
                           <>
-                            <circle cx={geometry.center + a * (1 - e) * geometry.scale} cy={geometry.center} r="2.5" fill={color} />
-                            <circle cx={aphelionX} cy={geometry.center} r="2.5" fill={color} />
+                            <circle cx={geometry.center + peri.x * geometry.scale}
+                                    cy={geometry.center - peri.y * geometry.scale} r="2.5" fill={color} />
+                            <circle cx={geometry.center + aphe.x * geometry.scale}
+                                    cy={geometry.center - aphe.y * geometry.scale} r="2.5" fill={color} />
                           </>
                         )}
                       </g>
@@ -293,7 +327,9 @@ export default function Orbits() {
                 </div>
                 <p className="mt-3 text-[10px] leading-relaxed" style={{ color: "var(--muted)" }}>
                   <strong>Not a simulation.</strong> Static drawing of the osculating elements at the
-                  epoch reported by JPL. Not a propagation, not an ephemeris, and not an impact or
+                  epoch reported by JPL, seen from above the ecliptic plane. The node Ω and perihelion
+                  ω angles set each curve&rsquo;s direction. An object with no published Ω or ω is
+                  drawn with 0°. Not a propagation, not an ephemeris, and not an impact or
                   close-approach assessment.
                 </p>
               </>
@@ -311,7 +347,7 @@ export default function Orbits() {
             <div className="overflow-x-auto scroll-thin">
               <table className="data-table">
                 <thead>
-                  <tr><th>Object</th><th>Group</th><th>a (AU)</th><th>e</th><th>i (°)</th><th>q (AU)</th><th>Q (AU)</th><th>P (yr)</th></tr>
+                  <tr><th>Object</th><th>Group</th><th>a (AU)</th><th>e</th><th>i (°)</th><th>Ω (°)</th><th>ω (°)</th><th>q (AU)</th><th>Q (AU)</th><th>P (yr)</th></tr>
                 </thead>
                 <tbody>
                   {selected.map((row) => (
@@ -323,6 +359,8 @@ export default function Orbits() {
                       <td className="metric">{fmt(row.a_au)}</td>
                       <td className="metric">{fmt(row.e, 4)}</td>
                       <td className="metric">{fmt(row.i_deg, 2)}</td>
+                      <td className="metric">{fmt(row.om_deg, 1)}</td>
+                      <td className="metric">{fmt(row.w_deg, 1)}</td>
                       <td className="metric">{fmt(row.q_au)}</td>
                       <td className="metric">{fmt(row.ad_au)}</td>
                       <td className="metric">{fmt(row.period_years, 2)}</td>

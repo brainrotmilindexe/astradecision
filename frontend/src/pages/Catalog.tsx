@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Check, Download, Orbit, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react";
 import { catalogApi, CatalogFilters, NeoRow, groupTone, Histogram } from "../lib/catalog";
+import { useOrbitSelection } from "../lib/orbitSelection";
 import { Badge, EmptyState, ErrorBox, Field, Modal, Note, Panel, PanelHeader, PageHeader, Spinner, Stat } from "../components/ui";
 
 const GROUP_ORDER = ["Apollo", "Amor", "Aten", "Atira"];
@@ -66,18 +67,8 @@ export default function Catalog() {
     minA: "", maxA: "",
   });
   const [refreshMessage, setRefreshMessage] = useState<string | null>(null);
-  const [selected, setSelected] = useState<NeoRow[]>([]);
-
-  const isSelected = (spkid: string) => selected.some((row) => row.spkid === spkid);
-  const toggleSelected = (row: NeoRow) => {
-    setSelected((current) => {
-      if (current.some((item) => item.spkid === row.spkid)) {
-        return current.filter((item) => item.spkid !== row.spkid);
-      }
-      if (current.length >= 6) return current;
-      return [...current, row];
-    });
-  };
+  const { selected, max, isSelected, toggle, clear } = useOrbitSelection();
+  const toggleSelected = (row: NeoRow) => toggle({ spkid: row.spkid, full_name: row.full_name });
   const compareHref = `/orbits?objects=${selected.map((row) => row.spkid).join(",")}`;
 
   const toNumber = (value: string) => (value.trim() === "" ? undefined : Number(value));
@@ -356,7 +347,7 @@ export default function Catalog() {
                           aria-pressed={isSelected(row.spkid)}
                           title={isSelected(row.spkid) ? "Remove from orbit comparison" : "Add to orbit comparison"}
                           onClick={(event) => { event.stopPropagation(); toggleSelected(row); }}
-                          disabled={!isSelected(row.spkid) && selected.length >= 6}
+                          disabled={!isSelected(row.spkid) && selected.length >= max}
                         >
                           {isSelected(row.spkid) ? <><Check size={12} /> Selected</> : <><Orbit size={12} /> Add</>}
                         </button>
@@ -388,7 +379,7 @@ export default function Catalog() {
                     className={`btn mt-3 w-full !py-1.5 !text-[11px] ${isSelected(row.spkid) ? "btn-primary" : ""}`}
                     aria-pressed={isSelected(row.spkid)}
                     onClick={() => toggleSelected(row)}
-                    disabled={!isSelected(row.spkid) && selected.length >= 6}
+                    disabled={!isSelected(row.spkid) && selected.length >= max}
                   >
                     {isSelected(row.spkid) ? <><Check size={13} /> Selected for orbit view</> : <><Orbit size={13} /> Add to orbit view</>}
                   </button>
@@ -418,14 +409,14 @@ export default function Catalog() {
           <div className="panel p-3 shadow-2xl">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="label">Orbit comparison · {selected.length} of 6</div>
+                <div className="label">Orbit comparison · {selected.length} of {max}</div>
                 <div className="truncate text-[11px]">{selected.map((row) => row.full_name).join(" · ")}</div>
                 <div className="text-[9.5px]" style={{ color: "var(--muted)" }}>
                   The orbit view is a static drawing, not a simulation.
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button className="btn !px-2 !py-1 !text-[11px]" onClick={() => setSelected([])} title="Clear orbit selection">
+                <button className="btn !px-2 !py-1 !text-[11px]" onClick={clear} title="Clear orbit selection">
                   <X size={13} /> Clear
                 </button>
                 {selected.length >= 2 ? (

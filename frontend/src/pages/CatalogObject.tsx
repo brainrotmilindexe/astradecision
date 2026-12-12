@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, Orbit } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Orbit, X } from "lucide-react";
 import { catalogApi, groupTone } from "../lib/catalog";
+import { useOrbitSelection } from "../lib/orbitSelection";
 import { OrbitPlot } from "../components/OrbitPlot";
 import { Badge, ErrorBox, Note, Panel, PanelHeader, PageHeader, Spinner } from "../components/ui";
 
@@ -27,6 +28,8 @@ export default function CatalogObject() {
   const spkid = id || "";
   const query = useQuery({ queryKey: ["catalog-object", spkid], queryFn: () => catalogApi.object(spkid), enabled: Boolean(spkid) });
   const object = query.data?.object;
+  const { selected, max, isSelected, toggle, remove, clear } = useOrbitSelection();
+  const compareHref = `/orbits?objects=${selected.map((item) => item.spkid).join(",")}`;
 
   // Declared before any early return: hook order must stay constant across renders.
   const neighbours = useQuery({
@@ -60,10 +63,23 @@ export default function CatalogObject() {
           </>
         }
         actions={
-          <a className="btn" target="_blank" rel="noreferrer"
-             href={`https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(object.pdes)}`}>
-            <ExternalLink size={15} /> JPL SBDB record
-          </a>
+          <>
+            <button
+              className={`btn ${isSelected(object.spkid) ? "btn-primary" : ""}`}
+              aria-pressed={isSelected(object.spkid)}
+              title={isSelected(object.spkid) ? "Remove from orbit comparison" : "Add to orbit comparison"}
+              onClick={() => toggle({ spkid: object.spkid, full_name: object.full_name })}
+              disabled={!isSelected(object.spkid) && selected.length >= max}
+            >
+              {isSelected(object.spkid)
+                ? <><Check size={15} /> Selected for orbit view</>
+                : <><Orbit size={15} /> Add to orbit view</>}
+            </button>
+            <a className="btn" target="_blank" rel="noreferrer"
+               href={`https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(object.pdes)}`}>
+              <ExternalLink size={15} /> JPL SBDB record
+            </a>
+          </>
         }
       />
 
@@ -209,6 +225,43 @@ export default function CatalogObject() {
           Proximity in orbital size only. It says nothing about physical proximity or collision risk.
         </div>
       </Panel>
+
+      {selected.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2">
+          <div className="panel p-3 shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="label">Orbit comparison · {selected.length} of {max}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selected.map((item) => (
+                    <span key={item.spkid} className="chip">
+                      {item.full_name}
+                      <button className="ml-1" aria-label={`Remove ${item.full_name}`} onClick={() => remove(item.spkid)}>
+                        <X size={11} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-1 text-[9.5px]" style={{ color: "var(--muted)" }}>
+                  The orbit view is a static drawing, not a simulation.
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button className="btn !px-2 !py-1 !text-[11px]" onClick={clear} title="Clear orbit selection">
+                  <X size={13} /> Clear
+                </button>
+                {selected.length >= 2 ? (
+                  <Link className="btn btn-primary !py-1.5 !text-[11px]" to={compareHref}>
+                    <Orbit size={14} /> Compare orbits
+                  </Link>
+                ) : (
+                  <button className="btn !py-1.5 !text-[11px]" disabled>Pick one more</button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

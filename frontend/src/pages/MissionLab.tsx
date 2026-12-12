@@ -34,6 +34,19 @@ export default function MissionLab() {
   });
   const profilesQuery = useQuery({ queryKey: ["profiles"], queryFn: api.profiles, enabled: Boolean(status?.has_data) });
 
+  // Seeded weight draws for the leaderboard rows. This is a separate, slower
+  // call than the ranking, so the table stays responsive while it fills in.
+  const findingsQuery = useQuery({
+    queryKey: ["findings", debounced, "lab"],
+    queryFn: () => api.findings({ ...debounced, simulations: 500, top_n: 10 }),
+    enabled: Boolean(status?.has_data),
+    staleTime: 10 * 60_000,
+  });
+  const findingsById = useMemo(
+    () => new Map((findingsQuery.data?.findings || []).map((finding) => [finding.id, finding])),
+    [findingsQuery.data],
+  );
+
   const criteriaCatalog = rankQuery.data?.criteria || status?.criteria || [];
   const active = config.criteria;
   const candidates = rankQuery.data?.candidates || [];
@@ -288,7 +301,7 @@ export default function MissionLab() {
               title="Live leaderboard"
               subtitle={
                 rankQuery.data
-                  ? `${rankQuery.data.population.ranked} ranked · ${rankQuery.data.population.excluded_missing_active_criteria} excluded · ${rankQuery.data.summary.pareto_count} Pareto-efficient · ${rankQuery.data.duration_ms} ms backend compute`
+                  ? `${rankQuery.data.population.ranked} ranked · ${rankQuery.data.population.excluded_missing_active_criteria} excluded · ${rankQuery.data.summary.pareto_count} Pareto-efficient · ${rankQuery.data.duration_ms} ms backend compute${findingsQuery.data ? ` · win shares from ${fmt(findingsQuery.data.simulation.simulations, 0)} seeded draws` : ""}`
                   : undefined
               }
               actions={<Badge tone="violet">{config.presetName}</Badge>}
@@ -304,6 +317,8 @@ export default function MissionLab() {
                         <th>#</th>
                         <th>Candidate</th>
                         <th>Score</th>
+                        <th className="hidden sm:table-cell" title="Share of seeded weight draws in which the candidate ranked first. Computed for the top 10 candidates.">Win share</th>
+                        <th className="hidden md:table-cell">Pareto</th>
                         <th className="hidden sm:table-cell">Δv</th>
                         <th className="hidden sm:table-cell">Duration</th>
                         <th className="hidden sm:table-cell">Diameter</th>
@@ -314,6 +329,8 @@ export default function MissionLab() {
                     <tbody>
                       {candidates.slice(0, 40).map((candidate) => {
                         const delta = candidate.rank_delta ?? 0;
+                        const finding = findingsById.get(candidate.id);
+                        const pareto = candidate.pareto ?? finding?.pareto;
                         return (
                           <tr
                             key={candidate.id}
@@ -329,6 +346,18 @@ export default function MissionLab() {
                               )}
                             </td>
                             <td className="metric font-semibold" style={{ color: scoreColor(candidate.score) }}>{fmt(candidate.score, 4)}</td>
+                            <td className="metric hidden sm:table-cell" style={{ color: "var(--accent)" }} title="Share of seeded weight draws in which this candidate ranked first">
+                              {finding && finding.top1_freq !== null
+                                ? pct(finding.top1_freq, 1)
+                                : findingsQuery.isLoading ? "…" : "—"}
+                            </td>
+                            <td className="hidden md:table-cell">
+                              {pareto === undefined ? (
+                                <span className="metric text-[10px]" style={{ color: "var(--faint)" }}>—</span>
+                              ) : (
+                                <Badge tone={pareto ? "good" : "neutral"}>{pareto ? "Efficient" : "Dominated"}</Badge>
+                              )}
+                            </td>
                             <td className="metric hidden sm:table-cell">{fmt(candidate.min_dv_km_s, 3)}</td>
                             <td className="metric hidden sm:table-cell">{fmt(candidate.min_dv_duration_days, 0)}</td>
                             <td className="metric hidden sm:table-cell">{fmt(candidate.diameter_km, 4)}</td>
@@ -349,9 +378,13 @@ export default function MissionLab() {
                     </tbody>
                   </table>
                 </div>
-                <div className="border-t px-4 py-2 text-[10px]" style={{ borderColor: "var(--border)", color: "var(--faint)" }}>
+                <div className="border-t px-4 py-2 text-[10px] leading-snug" style={{ borderColor: "var(--border)", color: "var(--faint)" }}>
                   Baseline ranks use equal weights over the same active criteria and normalisation; movement is
-                  computed by the backend, not inferred in the browser.
+                  computed by the backend, not inferred in the browser. Win share is the share of seeded weight
+                  draws in which the candidate ranked first under this profile. The draws track the top 10
+                  candidates, so deeper rows show a dash. A 0.0% value means the candidate never came first in
+                  these draws and can still lead the active profile. Pareto status comes from the same ranking
+                  engine. Win share describes preference sensitivity, not mission success.
                 </div>
               </>
             )}

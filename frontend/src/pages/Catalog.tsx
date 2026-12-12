@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Download, Orbit, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react";
+import { AlertTriangle, Check, Download, Orbit, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react";
 import { catalogApi, CatalogFilters, NeoRow, groupTone, Histogram } from "../lib/catalog";
 import { Badge, EmptyState, ErrorBox, Field, Modal, Note, Panel, PanelHeader, PageHeader, Spinner, Stat } from "../components/ui";
 
@@ -57,6 +57,7 @@ export default function Catalog() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const [phaOnly, setPhaOnly] = useState(false);
+  const [mismatchOnly, setMismatchOnly] = useState(searchParams.get("mismatch") === "1");
   const [hasDiameter, setHasDiameter] = useState<boolean | undefined>(undefined);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [ranges, setRanges] = useState({
@@ -90,9 +91,10 @@ export default function Catalog() {
     const params = new URLSearchParams();
     if (search) params.set("search", search);
     if (group !== "all") params.set("group", group);
+    if (mismatchOnly) params.set("mismatch", "1");
     setSearchParams(params, { replace: true });
     setPage(1);
-  }, [search, group, setSearchParams]);
+  }, [search, group, mismatchOnly, setSearchParams]);
 
   const filters: CatalogFilters = useMemo(() => ({
     search: search || undefined,
@@ -103,6 +105,7 @@ export default function Catalog() {
     page_size: pageSize,
     pha_only: phaOnly || undefined,
     has_diameter: hasDiameter,
+    class_mismatch: mismatchOnly || undefined,
     min_diameter: toNumber(ranges.minDiameter),
     max_diameter: toNumber(ranges.maxDiameter),
     min_h: toNumber(ranges.minH),
@@ -113,7 +116,7 @@ export default function Catalog() {
     max_eccentricity: toNumber(ranges.maxEccentricity),
     min_a: toNumber(ranges.minA),
     max_a: toNumber(ranges.maxA),
-  }), [search, group, sort, order, page, pageSize, phaOnly, hasDiameter, ranges]);
+  }), [search, group, sort, order, page, pageSize, phaOnly, hasDiameter, mismatchOnly, ranges]);
 
   const statusQuery = useQuery({ queryKey: ["catalog-status"], queryFn: catalogApi.status });
   const listQuery = useQuery({
@@ -292,12 +295,21 @@ export default function Catalog() {
           <button className="btn" onClick={() => setFiltersOpen(true)}>
             <SlidersHorizontal size={15} /> Filters{activeFilters ? ` (${activeFilters})` : ""}
           </button>
+          <button
+            className={`btn ${mismatchOnly ? "btn-primary" : ""}`}
+            aria-pressed={mismatchOnly}
+            title="Show only objects whose published JPL class and element-derived group disagree"
+            onClick={() => setMismatchOnly((value) => !value)}
+          >
+            <AlertTriangle size={15} /> Class mismatch only
+          </button>
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2 text-[11px]" style={{ borderColor: "var(--border)", color: "var(--muted)" }}>
           <Orbit size={13} />
           <span><strong className="metric">{total.toLocaleString()}</strong> objects match</span>
           {group !== "all" && <Badge tone={groupTone(group)}>{group}</Badge>}
           {phaOnly && <Badge tone="bad">PHA only</Badge>}
+          {mismatchOnly && <Badge tone="warn">class mismatch only</Badge>}
           {search && <Badge tone="info">search: {search}</Badge>}
         </div>
       </Panel>
@@ -447,6 +459,12 @@ export default function Catalog() {
               PHA objects only
             </label>
           </Field>
+          <Field label="Class check">
+            <label className="input flex items-center gap-2">
+              <input type="checkbox" checked={mismatchOnly} onChange={(e) => { setMismatchOnly(e.target.checked); setPage(1); }} />
+              Class mismatch only
+            </label>
+          </Field>
           <Field label="Diameter availability">
             <select className="input" value={hasDiameter === undefined ? "any" : String(hasDiameter)}
                     onChange={(e) => { setHasDiameter(e.target.value === "any" ? undefined : e.target.value === "true"); setPage(1); }}>
@@ -458,7 +476,7 @@ export default function Catalog() {
         </div>
         <div className="mt-4"><Note tone="info">Filters run on the server over all {catalog.object_count.toLocaleString()} objects, so results and counts are exact, not sampled.</Note></div>
         <div className="mt-4 flex justify-between">
-          <button className="btn" onClick={() => { setRanges({ minDiameter: "", maxDiameter: "", minH: "", maxH: "", minInclination: "", maxInclination: "", minEccentricity: "", maxEccentricity: "", minA: "", maxA: "" }); setPhaOnly(false); setHasDiameter(undefined); setPage(1); }}>Clear</button>
+          <button className="btn" onClick={() => { setRanges({ minDiameter: "", maxDiameter: "", minH: "", maxH: "", minInclination: "", maxInclination: "", minEccentricity: "", maxEccentricity: "", minA: "", maxA: "" }); setPhaOnly(false); setMismatchOnly(false); setHasDiameter(undefined); setPage(1); }}>Clear</button>
           <button className="btn btn-primary" onClick={() => setFiltersOpen(false)}>Apply</button>
         </div>
       </Modal>

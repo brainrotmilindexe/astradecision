@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 // three.js tracker, chart library or research tools it does not use yet.
 const Overview = lazy(() => import("./pages/Overview"));
 const Catalog = lazy(() => import("./pages/Catalog"));
+const CatalogMismatches = lazy(() => import("./pages/CatalogMismatches"));
 const CatalogObject = lazy(() => import("./pages/CatalogObject"));
 const Explore = lazy(() => import("./pages/Explore"));
 const Orbits = lazy(() => import("./pages/Orbits"));
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/glossary" element={<Glossary />} />
         <Route path="/downloads" element={<Downloads />} />
         <Route path="/catalog" element={<Catalog />} />
+        <Route path="/catalog/mismatches" element={<CatalogMismatches />} />
         <Route path="/catalog/:id" element={<CatalogObject />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/orbits" element={<Orbits />} />

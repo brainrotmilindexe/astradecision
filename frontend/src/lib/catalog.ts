@@ -84,6 +84,7 @@ export interface NeoRow {
   full_name: string;
   orbit_class: string | null;
   orbit_group: string;
+  class_mismatch: boolean;
   pha: boolean | null;
   a_au: number | null;
   e: number | null;
@@ -153,6 +154,7 @@ export interface CatalogFilters {
   max_a?: number;
   pha_only?: boolean;
   has_diameter?: boolean;
+  class_mismatch?: boolean;
   sort?: string;
   order?: "asc" | "desc";
   page?: number;

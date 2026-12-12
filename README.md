@@ -111,6 +111,7 @@ The brand form is not claimed to be a classical Sanskrit compound.
 
 | Workspace | What it does |
 |---|---|
+| **Mission overview** (`/overview`) | Short findings: top candidates with seeded Monte Carlo Top-1 share and Pareto status |
 | **Research studio** (`/research-studio`) | Compute profiles, batch values, snapshots, checksum reproduction, manuscripts |
 | **Mission lab** (`/mission-lab`) | Weighted ranking over the NHATS population |
 | **Trade-offs** (`/trade-offs`) | Pareto frontier and multi-objective exploration |

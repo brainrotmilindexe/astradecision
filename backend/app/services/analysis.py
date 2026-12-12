@@ -28,6 +28,14 @@ from app.services import math_engine as me
 
 MAX_CANDIDATES = 20000
 
+# Short findings are deliberately cached in-process. They run a seeded Monte
+# Carlo over the full eligible population, which is real compute and should not
+# repeat on every page view. The key includes the snapshot and full profile, so
+# a changed weight, criterion, filter or dataset always computes a new result.
+FINDINGS_CACHE_TTL_SECONDS = 900
+FINDINGS_CACHE_MAX_ENTRIES = 32
+_FINDINGS_CACHE: dict[str, dict] = {}
+
 PRESETS = [
     {
         "key": "balanced",
@@ -686,6 +694,122 @@ def run_monte_carlo(db: Session, req: dict) -> dict:
             "physical mission probability."
         ),
     }
+
+
+def run_findings(db: Session, req: dict) -> dict:
+    """Rank the population and attach seeded Monte Carlo and Pareto evidence.
+
+    The ranking and the simulation use the same snapshot, active criteria,
+    normalisation and filters. Pareto status comes from the ranking engine;
+    top-1 and top-3 frequencies come from the seeded Dirichlet draws. Nothing
+    is estimated in the browser or copied from an unrelated stored run.
+    """
+    started = time.perf_counter()
+    snapshot = resolve_snapshot(db, req.get("snapshot_uid"))
+    criteria = [c for c in (req.get("criteria") or me.DEFAULT_CRITERIA) if c in me.CRITERIA]
+    if not criteria:
+        raise ValueError("no valid criteria selected")
+    normalization = req.get("normalization") or "minmax"
+    if normalization not in ("minmax", "percentile"):
+        raise ValueError("normalization must be 'minmax' or 'percentile'")
+    weights = resolve_weights(req.get("weights"), criteria,
+                              renormalize=bool(req.get("renormalize_weights")))
+    simulations = int(req.get("simulations") or 1000)
+    if not (MONTE_CARLO_MIN_SIMS <= simulations <= 5000):
+        raise ValueError("findings simulations must be between 100 and 5000")
+    seed = int(req.get("seed") if req.get("seed") is not None else DEFAULT_SEED)
+    top_n = int(req.get("top_n") or 5)
+    if not (3 <= top_n <= 10):
+        raise ValueError("findings top_n must be between 3 and 10")
+    filters = req.get("filters") or {}
+
+    cache_config = {
+        "snapshot_uid": snapshot.uid,
+        "criteria": criteria,
+        "weights": weights,
+        "normalization": normalization,
+        "filters": filters,
+        "simulations": simulations,
+        "seed": seed,
+        "top_n": top_n,
+    }
+    cache_key = hashlib.sha256(
+        json.dumps(cache_config, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+    now = time.monotonic()
+    hit = _FINDINGS_CACHE.get(cache_key)
+    if hit and now - hit["created_monotonic"] < FINDINGS_CACHE_TTL_SECONDS:
+        return {**hit["payload"], "cached": True,
+                "cache_age_seconds": round(now - hit["created_monotonic"], 1)}
+
+    dataset = build_dataset(db, snapshot, criteria, filters)
+    if len(dataset["rows"]) < 2:
+        raise ValueError("findings require at least two eligible candidates")
+    ranked = compute_ranking(dataset["rows"], dataset["matrix"], criteria,
+                             weights, normalization)
+    normalized = me.normalize_matrix(dataset["matrix"], dataset["directions"], normalization)
+    meta = [
+        {"id": row["id"], "des": row["des"], "des_full": row["fullname"],
+         "diameter_km": row["diameter_km"], "occ": row["occ"]}
+        for row in dataset["rows"]
+    ]
+    alpha = {c: 1.0 for c in criteria}
+    mc = me.monte_carlo_weights(normalized, meta, criteria, alpha, simulations, seed,
+                                max(top_n, 5))
+    robustness = {c["id"]: c for c in mc["candidates"]}
+    findings = []
+    for candidate in ranked["candidates"][:top_n]:
+        evidence = robustness.get(candidate["id"], {})
+        findings.append({
+            "id": candidate["id"],
+            "des": candidate["des"],
+            "fullname": candidate["fullname"],
+            "rank": candidate["rank"],
+            "score": candidate["score"],
+            "pareto": candidate["pareto"],
+            "dominated_by_count": candidate.get("dominated_by_count"),
+            "top1_freq": evidence.get("top1_freq"),
+            "top3_freq": evidence.get("top3_freq"),
+            "mean_rank": evidence.get("mean_rank"),
+            "rank_std": evidence.get("rank_std"),
+        })
+    duration_ms = int((time.perf_counter() - started) * 1000)
+    payload = {
+        "kind": "findings",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "cached": False,
+        "duration_ms": duration_ms,
+        "dataset": dataset_meta(db, snapshot),
+        "criteria": [{**c, "active": c["key"] in criteria} for c in criterion_catalog()],
+        "active_criteria": criteria,
+        "weights": weights,
+        "normalization": normalization,
+        "filters": filters,
+        "population": {
+            "total_in_snapshot": dataset["total_in_snapshot"],
+            "after_filters": dataset["filtered_count"],
+            "ranked": len(dataset["rows"]),
+            "excluded_missing_active_criteria": len(dataset["excluded_missing"]),
+            "pareto_count": ranked["summary"]["pareto_count"],
+        },
+        "simulation": {
+            "simulations": simulations,
+            "seed": seed,
+            "alpha": alpha,
+            "sampler": "Dirichlet via normalised Gamma variates",
+            "caveat": (
+                "Top-1 and top-3 values are observed frequencies across seeded weight "
+                "draws. They describe sensitivity to stated preferences, not the physical "
+                "probability that a mission succeeds."
+            ),
+        },
+        "findings": findings,
+    }
+    if len(_FINDINGS_CACHE) >= FINDINGS_CACHE_MAX_ENTRIES:
+        oldest = min(_FINDINGS_CACHE, key=lambda k: _FINDINGS_CACHE[k]["created_monotonic"])
+        _FINDINGS_CACHE.pop(oldest, None)
+    _FINDINGS_CACHE[cache_key] = {"created_monotonic": now, "payload": payload}
+    return payload
 
 
 def run_sensitivity(db: Session, req: dict) -> dict:

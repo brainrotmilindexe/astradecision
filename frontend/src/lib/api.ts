@@ -239,6 +239,43 @@ export interface MonteCarloResponse {
   };
 }
 
+export interface FindingCandidate {
+  id: number;
+  des: string;
+  fullname: string;
+  rank: number;
+  score: number;
+  pareto: boolean;
+  dominated_by_count: number | null;
+  top1_freq: number | null;
+  top3_freq: number | null;
+  mean_rank: number | null;
+  rank_std: number | null;
+}
+
+export interface FindingsResponse {
+  kind: "findings";
+  created_at: string;
+  cached: boolean;
+  cache_age_seconds?: number;
+  duration_ms: number;
+  dataset: DatasetMeta;
+  criteria: Criterion[];
+  active_criteria: string[];
+  weights: Record<string, number>;
+  normalization: string;
+  filters: Record<string, unknown>;
+  population: Population;
+  simulation: {
+    simulations: number;
+    seed: number;
+    alpha: Record<string, number>;
+    sampler: string;
+    caveat: string;
+  };
+  findings: FindingCandidate[];
+}
+
 export interface SensitivityResponse {
   kind: string;
   analysis_uid: string;
@@ -671,6 +708,11 @@ export const api = {
     request<ParetoResponse>("/analysis/pareto", { method: "POST", body: JSON.stringify(body) }),
   monteCarlo: (body: Record<string, unknown>) =>
     request<MonteCarloResponse>("/analysis/monte-carlo", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  findings: (body: Record<string, unknown>) =>
+    request<FindingsResponse>("/analysis/findings", {
       method: "POST",
       body: JSON.stringify(body),
     }),

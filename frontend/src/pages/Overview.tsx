@@ -26,6 +26,12 @@ export default function Overview() {
     queryFn: () => api.rank({ ...analysisConfig, limit: 600, include_baseline: true }),
     enabled: Boolean(status?.has_data),
   });
+  const findingsQuery = useQuery({
+    queryKey: ["findings", analysisConfig, "overview"],
+    queryFn: () => api.findings({ ...analysisConfig, simulations: 1000, top_n: 5 }),
+    enabled: Boolean(status?.has_data),
+    staleTime: 10 * 60_000,
+  });
   const runsQuery = useQuery({ queryKey: ["runs", "recent"], queryFn: () => api.runs(), enabled: Boolean(status?.has_data) });
   const mcRuns = (runsQuery.data?.runs || []).filter((run) => run.kind === "monte_carlo");
   const latestMc = mcRuns[0];
@@ -98,6 +104,67 @@ export default function Overview() {
           accent="var(--warning)"
         />
       </div>
+
+      <Panel className="mb-4 overflow-hidden">
+        <PanelHeader
+          title="Short findings"
+          subtitle={
+            findingsQuery.data
+              ? `Top ${findingsQuery.data.findings.length} under ${config.presetName}. Top-1 probability is the observed winner share across ${fmt(findingsQuery.data.simulation.simulations, 0)} seeded weight draws.`
+              : `Top candidates under ${config.presetName}, with seeded Monte Carlo evidence.`
+          }
+          icon={<Sparkles size={16} />}
+          actions={
+            <Link to="/robustness" className="btn !py-1.5 !text-[11px]">
+              Full robustness lab <ArrowRight size={13} />
+            </Link>
+          }
+        />
+        {findingsQuery.isLoading && <Spinner label="Running the scoring engine and seeded Monte Carlo…" />}
+        {findingsQuery.isError && <div className="p-4"><ErrorBox error={findingsQuery.error} /></div>}
+        {findingsQuery.data && (
+          <>
+            <div className="divide-y" style={{ borderColor: "var(--border)" }}>
+              {findingsQuery.data.findings.map((finding) => (
+                <div key={finding.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                  <span className="metric w-6 text-center text-xs" style={{ color: "var(--faint)" }}>{finding.rank}</span>
+                  <div className="min-w-[150px] flex-1">
+                    <Link to={`/asteroids/${finding.id}`} className="text-[12.5px] font-medium hover:underline">
+                      {shortName(finding)}
+                    </Link>
+                    <div className="metric text-[10px]" style={{ color: "var(--faint)" }}>
+                      score {fmt(finding.score, 4)}{shortName(finding) !== finding.des ? ` · ${finding.des}` : ""}
+                    </div>
+                  </div>
+                  <div className="w-[150px]">
+                    <div className="flex items-center justify-between text-[10px]" style={{ color: "var(--muted)" }}>
+                      <span>Top-1 probability</span>
+                      <span className="metric font-semibold" style={{ color: "var(--accent)" }}>
+                        {pct(finding.top1_freq, 1)}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full" style={{ background: "var(--surface-3)" }}>
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${Math.max(0, Math.min(1, finding.top1_freq ?? 0)) * 100}%`, background: "var(--accent)" }}
+                      />
+                    </div>
+                  </div>
+                  <Badge tone={finding.pareto ? "good" : "neutral"}>
+                    {finding.pareto ? "Pareto-efficient" : "Dominated"}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+            <div className="border-t px-4 py-2 text-[10px] leading-snug" style={{ borderColor: "var(--border)", color: "var(--faint)" }}>
+              {fmt(findingsQuery.data.simulation.simulations, 0)} draws · seed {findingsQuery.data.simulation.seed} ·
+              Pareto status from the same ranking engine. A 0.0% value means the candidate never finished first in
+              these draws; it can still lead the active profile. Probability describes preference sensitivity, not
+              mission success. Open the <Link to="/robustness" className="underline">robustness lab</Link> for the full distribution.
+            </div>
+          </>
+        )}
+      </Panel>
 
       <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
         <Panel className="overflow-hidden">

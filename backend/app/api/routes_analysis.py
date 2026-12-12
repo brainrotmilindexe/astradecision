@@ -9,6 +9,7 @@ from app.database.session import get_db
 from app.models import AnalysisRun
 from app.schemas.requests import (
     CompareRequest,
+    FindingsRequest,
     MonteCarloRequest,
     ParetoRequest,
     RankingRequest,
@@ -41,6 +42,11 @@ def pareto(request: ParetoRequest, db: Session = Depends(get_db)):
 @router.post("/analysis/monte-carlo")
 def monte_carlo(request: MonteCarloRequest, db: Session = Depends(get_db)):
     return _run(db, analysis.run_monte_carlo, request)
+
+
+@router.post("/analysis/findings")
+def findings(request: FindingsRequest, db: Session = Depends(get_db)):
+    return _run(db, analysis.run_findings, request)
 
 
 @router.post("/analysis/sensitivity")

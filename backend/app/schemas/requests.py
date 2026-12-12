@@ -116,6 +116,12 @@ class MonteCarloRequest(AnalysisRequest):
         return value
 
 
+class FindingsRequest(AnalysisRequest):
+    simulations: int = Field(default=1000, ge=100, le=5000)
+    seed: int = Field(default=20261129, ge=0, le=2**32 - 1)
+    top_n: int = Field(default=5, ge=3, le=10)
+
+
 class SensitivityRequest(AnalysisRequest):
     top_k: int = Field(default=10, ge=1, le=50)
     steps: int = Field(default=11, ge=3, le=51)

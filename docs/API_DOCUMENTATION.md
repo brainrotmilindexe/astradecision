@@ -111,6 +111,7 @@ documentation cannot drift from the code.
 | `GET /api/analysis/rank` | POST: weighted ranking |
 | `GET /api/analysis/pareto` | POST: Pareto frontier |
 | `GET /api/analysis/monte-carlo` | POST: weight-uncertainty simulation |
+| `GET /api/analysis/findings` | POST: top candidates with seeded Monte Carlo Top-1 share and Pareto status (cached 15 min) |
 | `GET /api/analysis/sensitivity` | POST: weight and normalisation sensitivity |
 | `GET /api/asteroids` | NHATS candidate list (scored population) |
 | `GET /api/asteroids/{id}` | NHATS candidate detail |

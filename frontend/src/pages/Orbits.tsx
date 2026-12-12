@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Orbit, Plus, RotateCcw, Search, X } from "lucide-react";
 import { catalogApi, NeoRow, groupTone } from "../lib/catalog";
@@ -31,12 +31,35 @@ function orbitPath(a: number, e: number, iDeg: number, scale: number, center: nu
 }
 
 export default function Orbits() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [term, setTerm] = useState("");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<NeoRow[]>([]);
   const [showEarth, setShowEarth] = useState(true);
   const [showApsides, setShowApsides] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
+
+  const preloadIds = useMemo(() => {
+    const ids = (searchParams.get("objects") || "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
+    return [...new Set(ids)].slice(0, MAX_ORBITS);
+  }, [searchParams]);
+
+  const preloadQuery = useQuery({
+    queryKey: ["orbit-preload", preloadIds.join(",")],
+    queryFn: async () => {
+      const details = await Promise.all(preloadIds.map((id) => catalogApi.object(id)));
+      return details.map((detail) => detail.object);
+    },
+    enabled: preloadIds.length > 0,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (preloadQuery.data) setSelected(preloadQuery.data);
+  }, [preloadQuery.data]);
 
   const searchQuery = useQuery({
     queryKey: ["orbit-search", search],
@@ -58,6 +81,15 @@ export default function Orbits() {
     setShowLabels(true);
   };
 
+  const clearAll = () => {
+    setSelected([]);
+    if (searchParams.has("objects")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("objects");
+      setSearchParams(next, { replace: true });
+    }
+  };
+
   const geometry = useMemo(() => {
     const size = 720;
     const center = size / 2;
@@ -76,18 +108,22 @@ export default function Orbits() {
         description={
           <>
             Overlay up to six near-Earth orbits, drawn from the osculating elements in the catalogue
-            snapshot. This is a static geometric drawing at the reported epoch, not a propagated
-            trajectory and not a prediction of approach.
+            snapshot. This is a static geometric drawing at the reported epoch. It is not a simulation,
+            not a propagated trajectory and not a prediction of approach.
           </>
         }
         actions={<Link to="/catalog" className="btn">Catalogue</Link>}
       />
 
-      <Note tone="info">
-        Each curve is the ellipse implied by semi-major axis, eccentricity and inclination. The
-        orbital plane is tilted by the inclination for display only. Crossing curves do not mean the
-        objects meet: the third dimension and each object&rsquo;s position along its orbit are not shown.
+      <Note tone="warn">
+        <strong>Not a simulation.</strong> Each curve is the ellipse implied by semi-major axis,
+        eccentricity and inclination. The orbital plane is tilted by the inclination for display only.
+        The node and perihelion directions are not used, so the relative orientation of the curves is
+        illustrative. Crossing curves do not mean the objects meet: the third dimension and each
+        object&rsquo;s position along its orbit are not shown.
       </Note>
+
+      {preloadQuery.isError && <div className="mt-4"><ErrorBox error={preloadQuery.error} /></div>}
 
       <Panel className="mt-4">
         <div className="flex flex-wrap items-end gap-3 p-4">
@@ -108,7 +144,7 @@ export default function Orbits() {
             </div>
           </div>
           <button className="btn btn-primary" onClick={() => setSearch(term.trim())}>Search</button>
-          <button className="btn" onClick={() => setSelected([])} disabled={!selected.length}>
+          <button className="btn" onClick={clearAll} disabled={!selected.length}>
             <RotateCcw size={15} /> Clear all
           </button>
         </div>
@@ -219,14 +255,24 @@ export default function Orbits() {
                             <circle cx={aphelionX} cy={geometry.center} r="2.5" fill={color} />
                           </>
                         )}
-                        {showLabels && (
-                          <text x={aphelionX} y={geometry.center - 8 - index * 11} fontSize="9" fill={color}>
-                            {row.pdes}
-                          </text>
-                        )}
                       </g>
                     );
                   })}
+                  {showLabels && (
+                    <g>
+                      {geometry.valid.map((row, index) => {
+                        const color = COLORS[index % COLORS.length];
+                        const label = row.full_name.length > 24 ? `${row.full_name.slice(0, 23)}…` : row.full_name;
+                        return (
+                          <g key={`legend-${row.spkid}`}>
+                            <line x1={12} y1={18 + index * 14} x2={30} y2={18 + index * 14}
+                                  stroke={color} strokeWidth={2} />
+                            <text x={36} y={22 + index * 14} fontSize={10} fill={color}>{label}</text>
+                          </g>
+                        );
+                      })}
+                    </g>
+                  )}
                   <circle cx={geometry.center} cy={geometry.center} r="5" fill="var(--warning)" />
                   <text x={geometry.center + 9} y={geometry.center + 14} fontSize="9" fill="var(--warning)">Sun</text>
                 </svg>
@@ -246,8 +292,9 @@ export default function Orbits() {
                   ))}
                 </div>
                 <p className="mt-3 text-[10px] leading-relaxed" style={{ color: "var(--muted)" }}>
-                  Static drawing of the osculating elements at the epoch reported by JPL. Not a
-                  propagation, not an ephemeris, and not an impact or close-approach assessment.
+                  <strong>Not a simulation.</strong> Static drawing of the osculating elements at the
+                  epoch reported by JPL. Not a propagation, not an ephemeris, and not an impact or
+                  close-approach assessment.
                 </p>
               </>
             )}

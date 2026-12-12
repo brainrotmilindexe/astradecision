@@ -7,12 +7,14 @@ SQLite file on the persistent data volume instead of failing to start.
 
 That fallback matters for availability: FastAPI runs ``init_db`` during startup,
 and an unreachable database used to abort startup entirely, which left Render
-with no healthy instance and made every page request hang until the proxy timed
-out.
+with no healthy instance and made every page request hang until the proxy
+timed out.
 """
 from __future__ import annotations
 
 import logging
+import socket
+from urllib.parse import urlsplit
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -32,6 +34,25 @@ SQLITE_FALLBACK_URL = f"sqlite:///{DATA_DIR / 'astradecision.db'}"
 CONNECT_TIMEOUT_SECONDS = 8
 
 
+def _ipv4_hostaddr(url: str) -> str | None:
+    """Resolve the PostgreSQL host to an IPv4 address, or return None.
+
+    Some hosts (Neon among them) publish both A and AAAA records. Render
+    containers have no IPv6 route, so libpq picks the IPv6 address first and
+    fails with "Network is unreachable" before any password check runs. Giving
+    libpq ``hostaddr`` pins the socket to IPv4 while ``host`` stays in the URL
+    for the TLS server name.
+    """
+    try:
+        host = urlsplit(url.replace("postgresql+psycopg://", "postgresql://")).hostname
+        if not host:
+            return None
+        infos = socket.getaddrinfo(host, 5432, socket.AF_INET, socket.SOCK_STREAM)
+        return infos[0][4][0] if infos else None
+    except Exception:  # noqa: BLE001 - DNS trouble must not stop startup
+        return None
+
+
 def _probe(url: str) -> tuple[bool, str]:
     """Open one short-lived connection and run a trivial query."""
     try:
@@ -39,8 +60,12 @@ def _probe(url: str) -> tuple[bool, str]:
     except Exception as exc:  # pragma: no cover - driver is pinned in requirements
         return False, f"psycopg unavailable: {exc}"
     plain = url.replace("postgresql+psycopg://", "postgresql://")
+    connect_kwargs = {"connect_timeout": CONNECT_TIMEOUT_SECONDS}
+    hostaddr = _ipv4_hostaddr(url)
+    if hostaddr:
+        connect_kwargs["hostaddr"] = hostaddr
     try:
-        with psycopg.connect(plain, connect_timeout=CONNECT_TIMEOUT_SECONDS) as conn:
+        with psycopg.connect(plain, **connect_kwargs) as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT 1")
                 cur.fetchone()
@@ -70,10 +95,16 @@ if _FALLBACK_WARNING:
 
 IS_SQLITE = RESOLVED_DATABASE_URL.startswith("sqlite")
 
+HOSTADDR = None if IS_SQLITE else _ipv4_hostaddr(RESOLVED_DATABASE_URL)
+if HOSTADDR:
+    logger.info("postgres host resolved to IPv4 %s", HOSTADDR)
+
 engine = create_engine(
     RESOLVED_DATABASE_URL,
     connect_args=(
-        {"check_same_thread": False} if IS_SQLITE else {"connect_timeout": CONNECT_TIMEOUT_SECONDS}
+        {"check_same_thread": False}
+        if IS_SQLITE
+        else {"connect_timeout": CONNECT_TIMEOUT_SECONDS, "hostaddr": HOSTADDR}
     ),
     # Hosted Postgres (e.g. Neon) may drop idle connections; check before use.
     pool_pre_ping=not IS_SQLITE,

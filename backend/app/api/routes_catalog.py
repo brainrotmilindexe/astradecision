@@ -138,6 +138,7 @@ def catalog_export(
     min_diameter: float | None = None,
     max_diameter: float | None = None,
     pha_only: bool = False,
+    class_mismatch: bool | None = None,
     db: Session = Depends(get_db),
 ):
     """Stream the filtered catalogue as CSV, with its provenance in a header comment."""
@@ -153,13 +154,15 @@ def catalog_export(
         writer.writerow([f"# retrieved_at: {snapshot.created_at.isoformat() if snapshot.created_at else ''}"])
         writer.writerow([f"# catalog_uid: {snapshot.uid}  checksum: {snapshot.checksum}"])
         writer.writerow([f"# filter: group={group} search={search or ''} "
-                         f"diameter={min_diameter}..{max_diameter} pha_only={pha_only}"])
+                         f"diameter={min_diameter}..{max_diameter} pha_only={pha_only} "
+                         f"class_mismatch={class_mismatch}"])
         writer.writerow(EXPORT_COLUMNS)
         yield buffer.getvalue()
         buffer.seek(0)
         buffer.truncate(0)
         for record in neo_catalog.iter_filtered(
             db, snapshot, search=search, group=group, pha_only=pha_only,
+            class_mismatch=class_mismatch,
             min_diameter=min_diameter, max_diameter=max_diameter,
         ):
             writer.writerow([

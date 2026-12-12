@@ -565,6 +565,7 @@ def object_row(record: NeoObject) -> dict:
         "full_name": record.full_name,
         "orbit_class": record.orbit_class,
         "orbit_group": record.orbit_group,
+        "class_mismatch": record.class_mismatch,
         "pha": record.pha,
         "a_au": record.a_au,
         "e": record.e,
@@ -653,6 +654,7 @@ def _filtered_query(db: Session, snapshot: CatalogSnapshot, *,
                   min_a: float | None = None, max_a: float | None = None,
                   pha_only: bool = False,
                   has_diameter: bool | None = None,
+                  class_mismatch: bool | None = None,
                   sort: str = "a_au", order: str = "asc"):
     """Build the filtered, sorted query (no pagination)."""
     query = db.query(NeoObject).filter(NeoObject.catalog_id == snapshot.id)
@@ -675,6 +677,10 @@ def _filtered_query(db: Session, snapshot: CatalogSnapshot, *,
         query = query.filter(NeoObject.orbit_group == group)
     if pha_only:
         query = query.filter(NeoObject.pha.is_(True))
+    if class_mismatch is True:
+        query = query.filter(NeoObject.class_mismatch.is_(True))
+    elif class_mismatch is False:
+        query = query.filter(NeoObject.class_mismatch.is_(False))
     if has_diameter is True:
         query = query.filter(NeoObject.diameter_km.isnot(None))
     if has_diameter is False:

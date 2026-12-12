@@ -76,6 +76,7 @@ def catalog_objects(
     max_a: float | None = Query(default=None, ge=0),
     pha_only: bool = False,
     has_diameter: bool | None = None,
+    class_mismatch: bool | None = None,
     sort: Literal["pdes", "spkid", "a_au", "e", "i_deg", "q_au", "ad_au", "period_years",
                   "diameter_km", "h_mag", "epoch_jd"] = "a_au",
     order: Literal["asc", "desc"] = "asc",
@@ -94,6 +95,7 @@ def catalog_objects(
         return neo_catalog.query_objects(
             db, snapshot,
             search=search, group=group, pha_only=pha_only, has_diameter=has_diameter,
+            class_mismatch=class_mismatch,
             min_diameter=min_diameter, max_diameter=max_diameter, min_h=min_h, max_h=max_h,
             min_inclination=min_inclination, max_inclination=max_inclination,
             min_eccentricity=min_eccentricity, max_eccentricity=max_eccentricity,
